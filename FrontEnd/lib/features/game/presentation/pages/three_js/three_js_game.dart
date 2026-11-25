@@ -461,7 +461,7 @@ class _CyberRunnerPageDataState extends State<CyberRunnerPageData> {
   Widget build(BuildContext context) {
     return Focus(
       autofocus: true,
-      onKeyEvent: (node, event) {
+      _onKeyEvent: (node, event) {
         final isDown = event is KeyDownEvent || event is KeyRepeatEvent;
         if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
             event.logicalKey == LogicalKeyboardKey.keyA) {

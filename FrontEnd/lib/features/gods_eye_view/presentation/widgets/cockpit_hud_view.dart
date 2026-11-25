@@ -748,7 +748,7 @@ class _CockpitAvionicsPainter extends CustomPainter {
         text: label,
         style: TextStyle(color: color.withValues(alpha: 0.7), fontSize: 8, fontFamily: 'monospace'),
       ),
-      textDirection: TextDirection.ltr,
+      _textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, Offset(cx + halfW + 4, cy - 5));
   }
