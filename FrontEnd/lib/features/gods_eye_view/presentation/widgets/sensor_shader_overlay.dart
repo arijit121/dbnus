@@ -171,7 +171,7 @@ class _ScanlineVignettePainter extends CustomPainter {
           letterSpacing: 1.5,
         ),
       ),
-      textDirection: TextDirection.ltr,
+      _textDirection: TextDirection.ltr,
     )..layout();
 
     textPainter.paint(canvas, Offset(24, size.height - 32));
