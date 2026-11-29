@@ -1,19 +1,17 @@
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:device_info_plus/device_info_plus.dart' as device_info_plus;
+import 'package:device_info_plus/device_info_plus.dart'
+    deferred as device_info_plus
+    show DeviceInfoPlugin;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_udid/flutter_udid.dart' deferred as flutter_udid;
 import 'package:geolocator/geolocator.dart';
 import 'package:package_info_plus/package_info_plus.dart'
-    deferred as package_info_plus;
+    deferred as package_info_plus
+    show PackageInfo;
 import 'package:uuid/uuid.dart' deferred as uuid;
 
-import 'package:dbnus/core/network/api_client/imp/api_repo_imp.dart'
-    deferred as api_repo_imp;
-import 'package:dbnus/core/network/api_client/repo/api_repo.dart'
-    deferred as api_repo;
 import 'package:dbnus/core/network/connection/connection_status.dart'
     deferred as connection_status;
 
@@ -101,6 +99,7 @@ class AppConfig {
         final osVersion = await getDeviceOsInfo();
         final deviceName = await getDeviceName();
 
+        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         String deviceManufacturer = '';
         String deviceModel = '';
@@ -197,14 +196,17 @@ class AppConfig {
   Future<String?> getDeviceName() async {
     try {
       if (kIsWeb) {
+        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final webInfo = await deviceInfo.webBrowserInfo;
         return '${webInfo.browserName.name} - ${webInfo.platform}';
       } else if (Platform.isAndroid) {
+        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final androidInfo = await deviceInfo.androidInfo;
         return androidInfo.model;
       } else {
+        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final iosInfo = await deviceInfo.iosInfo;
 
@@ -219,14 +221,17 @@ class AppConfig {
   Future<String?> getDeviceOsInfo() async {
     try {
       if (kIsWeb) {
+        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final webInfo = await deviceInfo.webBrowserInfo;
         return '${webInfo.platform} ${webInfo.userAgent}';
       } else if (Platform.isAndroid) {
+        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final androidInfo = await deviceInfo.androidInfo;
         return androidInfo.version.release;
       } else {
+        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final iosInfo = await deviceInfo.iosInfo;
 

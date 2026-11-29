@@ -10,7 +10,8 @@ import 'package:flutter_image_compress/flutter_image_compress.dart'
     deferred as flutter_image_compress;
 import 'package:image_picker/image_picker.dart' deferred as image_picker;
 import 'package:path_provider/path_provider.dart' deferred as path_provider;
-import 'package:permission_handler/permission_handler.dart';
+import 'package:dbnus/core/services/permission_service.dart'
+    deferred as permission_service;
 
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/core/models/custom_file.dart';
@@ -33,9 +34,11 @@ class CustomFilePicker {
       {List<String>? allowedExtensions, bool? noMaxSize}) async {
     try {
       if (!kIsWeb && Platform.isIOS) {
-        final permissionStatus = await _fileManagerPermission(
-            permission: Permission.storage, name: 'File');
-        if (!permissionStatus.isGranted) {
+        await permission_service.loadLibrary();
+        final isGranted = await _fileManagerPermission(
+            permission: permission_service.AppPermission.storage,
+            name: 'File');
+        if (!isGranted) {
           return null;
         }
       }
@@ -121,9 +124,11 @@ class CustomFilePicker {
       {List<String>? allowedExtensions}) async {
     try {
       if (!kIsWeb && Platform.isIOS) {
-        final permissionStatus = await _fileManagerPermission(
-            permission: Permission.storage, name: 'File');
-        if (!permissionStatus.isGranted) {
+        await permission_service.loadLibrary();
+        final isGranted = await _fileManagerPermission(
+            permission: permission_service.AppPermission.storage,
+            name: 'File');
+        if (!isGranted) {
           return null;
         }
       }
@@ -156,9 +161,10 @@ class CustomFilePicker {
 
   static Future<CustomFile?> cameraPicker() async {
     try {
-      final permissionStatus = await _fileManagerPermission(
-          permission: Permission.camera, name: 'Camera');
-      if (!permissionStatus.isGranted) {
+      await permission_service.loadLibrary();
+      final isGranted = await _fileManagerPermission(
+          permission: permission_service.AppPermission.camera, name: 'Camera');
+      if (!isGranted) {
         return null;
       }
       await image_picker.loadLibrary();
@@ -212,9 +218,11 @@ class CustomFilePicker {
   static Future<CustomFile?> galleryPicker() async {
     try {
       if (!kIsWeb && Platform.isIOS) {
-        final permissionStatus = await _fileManagerPermission(
-            permission: Permission.photos, name: 'Gallery');
-        if (!permissionStatus.isGranted) {
+        await permission_service.loadLibrary();
+        final isGranted = await _fileManagerPermission(
+            permission: permission_service.AppPermission.photos,
+            name: 'Gallery');
+        if (!isGranted) {
           return null;
         }
       }
@@ -470,11 +478,14 @@ class CustomFilePicker {
     return customFile;
   }
 
-  static Future<PermissionStatus> _fileManagerPermission(
-      {required Permission permission, required String name}) async {
-    final permissionStatus = await permission.request();
+  static Future<bool> _fileManagerPermission(
+      {required dynamic permission, required String name}) async {
+    await permission_service.loadLibrary();
+    final permissionStatus =
+        await permission_service.PermissionService.requestStatus(permission);
     if (!permissionStatus.isGranted) {
-      final currentStatus = await permission.status;
+      final currentStatus =
+          await permission_service.PermissionService.status(permission);
       bool permanentlyDenied = currentStatus.isPermanentlyDenied;
       if (permanentlyDenied) {
         await PopUpItems.cupertinoPopup(
@@ -483,7 +494,7 @@ class CustomFilePicker {
               "$name access is permanently denied. Please enable it in settings to use this feature.",
           cancelBtnPresses: () {},
           okBtnPressed: () async {
-            await openAppSettings();
+            await permission_service.PermissionService.openSettings();
           },
         );
       } else {
@@ -493,10 +504,11 @@ class CustomFilePicker {
           durationSeconds: 3,
         );
       }
-      final updatedStatus = await permission.status; // Adjust for iOS if needed
-      return updatedStatus;
+      final updatedStatus =
+          await permission_service.PermissionService.status(permission);
+      return updatedStatus.isGranted;
     } else {
-      return permissionStatus;
+      return permissionStatus.isGranted;
     }
   }
 }

@@ -2,7 +2,7 @@ import 'package:dbnus/shared/constants/assects_const.dart';
 import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:dbnus/core/services/open_service.dart';
+import 'package:dbnus/core/services/open_service.dart' deferred as open_service;
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
@@ -37,8 +37,10 @@ class ContactCard extends StatelessWidget {
                 AssetsConst.featherPhone,
                 '+91 89189 51655',
                 ColorConst.deepGreen,
-                () {
-                  OpenService.openUrl(uri: Uri.parse('tel:+918918951655'));
+                () async {
+                  await open_service.loadLibrary();
+                  open_service.OpenService.openUrl(
+                      uri: Uri.parse('tel:+918918951655'));
                 },
               ),
               _divider(),
@@ -46,8 +48,9 @@ class ContactCard extends StatelessWidget {
                 AssetsConst.featherMail,
                 'ruarijitsarkar@gmail.com',
                 ColorConst.red,
-                () {
-                  OpenService.openUrl(
+                () async {
+                  await open_service.loadLibrary();
+                  open_service.OpenService.openUrl(
                     uri: Uri.parse('mailto:ruarijitsarkar@gmail.com'),
                   );
                 },
@@ -57,8 +60,9 @@ class ContactCard extends StatelessWidget {
                 AssetsConst.featherLinkedin,
                 'linkedin.com/in/arijit-sarkar-...',
                 ColorConst.lightBlue,
-                () {
-                  OpenService.openUrl(
+                () async {
+                  await open_service.loadLibrary();
+                  open_service.OpenService.openUrl(
                     uri: Uri.parse(
                       'https://www.linkedin.com/in/arijit-sarkar-53b822184/',
                     ),

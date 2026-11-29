@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:dbnus/core/services/permission_service.dart'
+    deferred as permission_service;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -101,15 +102,18 @@ class _WebviewState extends State<Webview> {
       // 2a. Permission request from the WebView (Android 11+)
       // -----------------------------------------------------------------
       androidCtrl.setOnPlatformPermissionRequest((request) async {
+        await permission_service.loadLibrary();
         final resources = request.types;
         final granted = <String>[];
         for (final res in resources) {
           if (res == WebViewPermissionResourceType.camera) {
-            if (await Permission.camera.request().isGranted) {
+            if (await permission_service.PermissionService.request(
+                permission_service.AppPermission.camera)) {
               granted.add(res.name);
             }
           } else if (res == WebViewPermissionResourceType.microphone) {
-            if (await Permission.microphone.request().isGranted) {
+            if (await permission_service.PermissionService.request(
+                permission_service.AppPermission.microphone)) {
               granted.add(res.name);
             }
           }

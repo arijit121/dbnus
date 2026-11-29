@@ -2,7 +2,8 @@ import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/shared/ui/organisms/grids/custom_grid_view.dart';
-import 'package:dbnus/navigation/custom_router/custom_route.dart';
+import 'package:dbnus/navigation/custom_router/custom_route.dart'
+    deferred as custom_route;
 import 'package:dbnus/navigation/router_name.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -85,27 +86,6 @@ class GameDashboardGrid extends StatelessWidget {
         routeName: RouteName.ludoGame,
       ),
       GameEntry(
-        title: 'Cyber Tube 3D',
-        subtitle: 'Neon 3D Tunnel Runner',
-        icon: Icons.directions_run_rounded,
-        gradient: [const Color(0xFF00F0FF), const Color(0xFFFF007F)],
-        routeName: RouteName.cyberRunner,
-      ),
-      GameEntry(
-        title: 'Star Wing 3D',
-        subtitle: '3D Space Flight Simulator',
-        icon: Icons.flight_takeoff_rounded,
-        gradient: [const Color(0xFF00FF66), const Color(0xFF0080FF)],
-        routeName: RouteName.spaceFlight3d,
-      ),
-      GameEntry(
-        title: 'GLB Arena 3D',
-        subtitle: '3D Game with downloaded .GLB models',
-        icon: Icons.view_in_ar_rounded,
-        gradient: [const Color(0xFFFF0055), const Color(0xFFFFCC00)],
-        routeName: RouteName.glbModelGame,
-      ),
-      GameEntry(
         title: 'Orbital Collector',
         subtitle: 'Dodge asteroids, collect cores',
         icon: Icons.public_rounded,
@@ -146,8 +126,9 @@ class GameCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          CustomRoute.navigateNamed(game.routeName);
+        onTap: () async {
+          await custom_route.loadLibrary();
+          custom_route.CustomRoute.navigateNamed(game.routeName);
         },
         child: Container(
           decoration: BoxDecoration(

@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:in_app_review/in_app_review.dart' deferred as in_app_review;
 import 'package:open_file/open_file.dart' deferred as open_file;
-import 'package:permission_handler/permission_handler.dart';
+import 'package:dbnus/core/services/permission_service.dart'
+    deferred as permission_service;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -68,10 +69,14 @@ class OpenService {
   }
 
   static Future<void> openFile(String filePath) async {
-    await open_file.loadLibrary();
-    await Permission.storage.request();
-    await Permission.manageExternalStorage.request();
-    await Permission.accessMediaLocation.request();
+    await Future.wait(
+        [open_file.loadLibrary(), permission_service.loadLibrary()]);
+    await permission_service.PermissionService.request(
+        permission_service.AppPermission.storage);
+    await permission_service.PermissionService.request(
+        permission_service.AppPermission.manageExternalStorage);
+    await permission_service.PermissionService.request(
+        permission_service.AppPermission.accessMediaLocation);
     await open_file.OpenFile.open(filePath);
   }
 

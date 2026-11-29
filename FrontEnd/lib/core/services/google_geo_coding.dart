@@ -1,14 +1,15 @@
 import 'dart:convert';
 
-import 'package:dbnus/core/services/value_handler.dart';
-import 'package:uuid/uuid.dart';
+import 'package:dbnus/core/services/value_handler.dart'
+    deferred as value_handler;
+import 'package:uuid/uuid.dart' deferred as uuid show Uuid;
 
 import '../../shared/extensions/logger_extension.dart';
 import '../models/location_model.dart';
-import '../network/api_client/imp/api_repo_imp.dart';
-import '../network/api_client/repo/api_repo.dart';
+import '../network/api_client/imp/api_repo_imp.dart' deferred as api_repo_imp;
+import '../network/api_client/repo/api_repo.dart' deferred as api_repo;
 import '../network/models/api_return_model.dart';
-import '../storage/local_preferences.dart';
+import '../storage/local_preferences.dart' deferred as local_preferences;
 
 class GoogleGeoCoding {
   final String _key = "AIzaSyDz0x8H1ijyGAbQEtsznK3glcrUEEtNA4M";
@@ -64,7 +65,7 @@ class GoogleGeoCoding {
     //     address.replaceAll(RegExp(r'^[A-Z0-9]{4}\+[A-Z0-9]{2,3},?\s*'), '');
     // // Remove leading house/plot/range numbers (e.g. 16-315, or 32,)
     // address = address.replaceFirst(RegExp(r'^\d+[-\d/]*\b,?\s*'), '');
-    if (ValueHandler.isTextNotEmptyOrNull(addressName)) {
+    if (value_handler.ValueHandler.isTextNotEmptyOrNull(addressName)) {
       List<String> parts = address.split(', ');
       parts.removeWhere((element) {
         String cleanElement = element.trim().toLowerCase();
@@ -105,17 +106,22 @@ class GoogleGeoCoding {
   Future<List<LocationModel>?> searchNearby(
       {required double latitude, required double longitude}) async {
     try {
-      ApiReturnModel? response = await ApiEngine.instance.callApi(
+      await Future.wait([
+        api_repo.loadLibrary(),
+        api_repo_imp.loadLibrary(),
+        value_handler.loadLibrary(),
+      ]);
+      ApiReturnModel? response = await api_repo.ApiEngine.instance.callApi(
         tag: "SearchNearby",
         uri: "$_placesApi:searchNearby",
-        method: Method.post,
+        method: api_repo_imp.Method.post,
         headers: {
           'Content-Type': 'application/json',
           'X-Goog-Api-Key': _key,
           'X-Goog-FieldMask':
               'places.id,places.displayName,places.location,places.types,places.postalAddress,places.formattedAddress,places.viewport',
         },
-        bodyData: BodyData.raw(
+        bodyData: api_repo_imp.BodyData.raw(
           body: {
             "maxResultCount": 3,
             "locationRestriction": {
@@ -192,12 +198,17 @@ class GoogleGeoCoding {
   Future<List<LocationModel>?> reverseGeocoding(
       {required double latitude, required double longitude}) async {
     try {
-      ApiReturnModel? v = await ApiEngine.instance.callApi(
+      await Future.wait([
+        api_repo.loadLibrary(),
+        api_repo_imp.loadLibrary(),
+        value_handler.loadLibrary(),
+      ]);
+      ApiReturnModel? v = await api_repo.ApiEngine.instance.callApi(
           tag: "ReverseGeocoding",
           uri: _geocodeApi,
           headers: {'Content-Type': 'application/json'},
           queryParameters: {"latlng": "$latitude,$longitude", "key": _key},
-          method: Method.get);
+          method: api_repo_imp.Method.get);
 
       if (v?.statusCode == 200 && v?.responseString != null) {
         Map<String, dynamic> data = jsonDecode(v!.responseString!);
@@ -280,6 +291,7 @@ class GoogleGeoCoding {
 
   Future<LocationModel?> reverseGeocodingV2(
       {required double latitude, required double longitude}) async {
+    await value_handler.loadLibrary();
     List<LocationModel>? results =
         await searchNearby(latitude: latitude, longitude: longitude);
     if (!(results?.isNotEmpty == true)) {
@@ -293,10 +305,11 @@ class GoogleGeoCoding {
         List<LocationModel>? v1 =
             await placeAutocomplete(input: v.address ?? "");
         String? name = (v1?.isNotEmpty == true &&
-                ValueHandler.isTextNotEmptyOrNull(v1?.firstOrNull?.addressName))
+                value_handler.ValueHandler.isTextNotEmptyOrNull(
+                    v1?.firstOrNull?.addressName))
             ? _formatAddress2(v1?.firstOrNull?.addressName)
             : null;
-        if (ValueHandler.isTextNotEmptyOrNull(name)) {
+        if (value_handler.ValueHandler.isTextNotEmptyOrNull(name)) {
           v.addressName = name;
           v.address = _formatAddress2(v.address);
           return v;
@@ -311,12 +324,13 @@ class GoogleGeoCoding {
 
   Future<LocationModel?> geocoding({required String address}) async {
     try {
-      ApiReturnModel? v = await ApiEngine.instance.callApi(
+      await Future.wait([api_repo.loadLibrary(), api_repo_imp.loadLibrary()]);
+      ApiReturnModel? v = await api_repo.ApiEngine.instance.callApi(
           tag: "Geocoding",
           uri: _geocodeApi,
           headers: {'Content-Type': 'application/json'},
           queryParameters: {"address": address, "key": _key},
-          method: Method.get);
+          method: api_repo_imp.Method.get);
 
       if (v?.statusCode == 200 && v?.responseString != null) {
         Map<String, dynamic> data = jsonDecode(v!.responseString!);
@@ -402,17 +416,18 @@ class GoogleGeoCoding {
   Future<List<LocationModel>?> placeAutocomplete(
       {required String input}) async {
     try {
+      await Future.wait([api_repo.loadLibrary(), api_repo_imp.loadLibrary()]);
       String sessionToken = await _getSessionToken();
 
-      ApiReturnModel? response = await ApiEngine.instance.callApi(
+      ApiReturnModel? response = await api_repo.ApiEngine.instance.callApi(
           tag: "PlaceAutocomplete",
           uri: "$_placesApi:autocomplete",
-          method: Method.post,
+          method: api_repo_imp.Method.post,
           headers: {
             'Content-Type': 'application/json',
             'X-Goog-Api-Key': _key,
           },
-          bodyData: BodyData.raw(body: {
+          bodyData: api_repo_imp.BodyData.raw(body: {
             "input": input,
             "sessionToken": sessionToken,
             "includedRegionCodes": ["IN"]
@@ -455,9 +470,14 @@ class GoogleGeoCoding {
 
   Future<LocationModel?> placeDetails({required String placeId}) async {
     try {
+      await Future.wait([
+        api_repo.loadLibrary(),
+        api_repo_imp.loadLibrary(),
+        value_handler.loadLibrary(),
+      ]);
       String sessionToken = await _getSessionToken();
 
-      ApiReturnModel? response = await ApiEngine.instance.callApi(
+      ApiReturnModel? response = await api_repo.ApiEngine.instance.callApi(
         tag: "PlaceDetails",
         uri: "$_placesApi/$placeId",
         headers: {
@@ -467,7 +487,7 @@ class GoogleGeoCoding {
               'id,displayName,formattedAddress,location,viewport,addressComponents,types',
         },
         queryParameters: {"sessionToken": sessionToken},
-        method: Method.get,
+        method: api_repo_imp.Method.get,
       );
 
       if (response?.statusCode == 200 && response?.responseString != null) {
@@ -593,27 +613,38 @@ class GoogleGeoCoding {
   }
 
   Future<String> _getSessionToken() async {
-    String? sessionToken = await LocalPreferences()
-        .getString(key: LocalPreferences.googleGeoCodingSessionToken);
-    String? googleGeoCodingSessionTokenTime = await LocalPreferences()
-        .getString(key: LocalPreferences.googleGeoCodingSessionTokenTime);
+    await Future.wait([
+      local_preferences.loadLibrary(),
+      value_handler.loadLibrary(),
+      uuid.loadLibrary(),
+    ]);
+    String? sessionToken = await local_preferences.LocalPreferences()
+        .getString(
+            key: local_preferences.LocalPreferences.googleGeoCodingSessionToken);
+    String? googleGeoCodingSessionTokenTime = await local_preferences
+            .LocalPreferences()
+        .getString(
+            key: local_preferences
+                .LocalPreferences.googleGeoCodingSessionTokenTime);
     Duration? duration;
-    if (ValueHandler.isTextNotEmptyOrNull(googleGeoCodingSessionTokenTime)) {
-      duration = ValueHandler.dateTimeCompare(
+    if (value_handler.ValueHandler.isTextNotEmptyOrNull(
+        googleGeoCodingSessionTokenTime)) {
+      duration = value_handler.ValueHandler.dateTimeCompare(
           dateTime: googleGeoCodingSessionTokenTime,
           compareWithDate: DateTime.now());
     }
     if (duration != null &&
         duration.inMinutes.abs() < 5 &&
-        ValueHandler.isTextNotEmptyOrNull(sessionToken)) {
+        value_handler.ValueHandler.isTextNotEmptyOrNull(sessionToken)) {
       return sessionToken!;
     } else {
-      sessionToken = const Uuid().v4();
-      await LocalPreferences().setString(
-          key: LocalPreferences.googleGeoCodingSessionToken,
+      sessionToken = uuid.Uuid().v4();
+      await local_preferences.LocalPreferences().setString(
+          key: local_preferences.LocalPreferences.googleGeoCodingSessionToken,
           value: sessionToken);
-      await LocalPreferences().setString(
-          key: LocalPreferences.googleGeoCodingSessionTokenTime,
+      await local_preferences.LocalPreferences().setString(
+          key: local_preferences
+              .LocalPreferences.googleGeoCodingSessionTokenTime,
           value: DateTime.now().toString());
       return sessionToken;
     }

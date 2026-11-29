@@ -2,7 +2,7 @@
 import 'package:dbnus/shared/constants/assects_const.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:dbnus/core/services/open_service.dart';
+import 'package:dbnus/core/services/open_service.dart' deferred as open_service;
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
@@ -236,9 +236,12 @@ class ProjectsCard extends StatelessWidget {
                   .map(
                     (link) => InkWell(
                       borderRadius: BorderRadius.circular(8),
-                      onTap: () => OpenService.openUrl(
-                        uri: Uri.parse(link.url),
-                      ),
+                      onTap: () async {
+                        await open_service.loadLibrary();
+                        open_service.OpenService.openUrl(
+                          uri: Uri.parse(link.url),
+                        );
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,

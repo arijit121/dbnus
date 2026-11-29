@@ -3,7 +3,6 @@ import 'package:dbnus/features/gods_eye_view/domain/entities/geoint_contact.dart
 import 'package:dbnus/features/gods_eye_view/domain/entities/sensor_mode.dart';
 import 'package:dbnus/features/gods_eye_view/presentation/bloc/gods_eye_view_bloc.dart';
 import 'package:dbnus/features/gods_eye_view/presentation/bloc/gods_eye_view_event.dart';
-import 'package:dbnus/features/gods_eye_view/presentation/widgets/gev_contact_model_preview.dart';
 
 class ContactDetailSheet extends StatelessWidget {
   final GeointContact contact;
@@ -92,12 +91,6 @@ class ContactDetailSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-
-          if (contact is FlightContact || contact is VesselContact)
-            GevContactModelPreview(
-              contact: contact,
-              hudColor: hudColor,
-            ),
 
           // Telemetry Grid
           _buildTelemetryContent(hudColor),

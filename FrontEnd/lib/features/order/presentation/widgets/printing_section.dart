@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:dbnus/shared/constants/assects_const.dart';
 
 import 'package:dbnus/shared/constants/color_const.dart';
-import 'package:dbnus/core/services/printing_handler.dart';
-import 'package:dbnus/core/services/file_picker.dart';
-import 'package:dbnus/core/models/custom_file.dart';
+import 'package:dbnus/core/services/printing_handler.dart'
+    deferred as printing_handler;
+import 'package:dbnus/core/services/file_picker.dart' deferred as file_picker;
 
 import 'order_tool_tile.dart';
 
@@ -35,8 +35,9 @@ class PrintingSection extends StatelessWidget {
             title: "Print PDF from URL",
             subtitle: "Download and print a sample PDF",
             color: ColorConst.primaryDark,
-            onTap: () {
-              PrintingHandler.printPdfFromUrl(
+            onTap: () async {
+              await printing_handler.loadLibrary();
+              printing_handler.PrintingHandler.printPdfFromUrl(
                 url:
                     "https://file-examples.com/storage/fea01aba4069c2c9293af8d/2017/10/file-example_PDF_1MB.pdf",
                 fileName: "SamplePDF",
@@ -50,11 +51,13 @@ class PrintingSection extends StatelessWidget {
             subtitle: "Select a PDF from your device to print",
             color: ColorConst.violate,
             onTap: () async {
-              CustomFile? pickedFile = await CustomFilePicker.pickSingleFile(
+              await file_picker.loadLibrary();
+              final pickedFile = await file_picker.CustomFilePicker.pickSingleFile(
                 allowedExtensions: ['pdf'],
               );
               if (pickedFile != null) {
-                PrintingHandler.printPdfFromFile(
+                await printing_handler.loadLibrary();
+                printing_handler.PrintingHandler.printPdfFromFile(
                   file: pickedFile,
                   fileName: pickedFile.name,
                 );

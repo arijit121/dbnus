@@ -10,7 +10,8 @@ import 'package:dbnus/features/payment_gateway/presentation/pages/rayzorpay/rayz
 import 'package:dbnus/features/payment_gateway/data/models/web_view_payment_gateway_model.dart';
 import 'package:dbnus/features/payment_gateway/presentation/pages/web_view_payment_gateway/web_view_payment_gateway.dart'
     deferred as web_view_payment_gateway;
-import 'package:dbnus/core/services/JsService/provider/js_provider.dart';
+import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
+    deferred as js_provider;
 import 'package:dbnus/core/services/context_service.dart';
 import 'package:dbnus/core/services/crash/ui/crash_ui.dart'
     deferred as crash_ui;
@@ -84,7 +85,8 @@ class CustomRoute {
           pathParameters: pathParameters,
           extra: extra);
     } else {
-      await JsProvider.clearSessionStorageKey("routeHistory");
+      await js_provider.loadLibrary();
+      await js_provider.JsProvider.clearSessionStorageKey("routeHistory");
       RouterManager routerManager = RouterManager.getInstance;
       routerManager.router.goNamed(name,
           queryParameters: queryParameters,
@@ -100,7 +102,8 @@ class CustomRoute {
       RouterManager routerManager = RouterManager.getInstance;
       routerManager.router.go(location, extra: extra);
     } else {
-      await JsProvider.clearSessionStorageKey("routeHistory");
+      await js_provider.loadLibrary();
+      await js_provider.JsProvider.clearSessionStorageKey("routeHistory");
       RouterManager routerManager = RouterManager.getInstance;
       routerManager.router.go(location, extra: extra);
     }
@@ -228,7 +231,8 @@ class CustomRoute {
         RouterManager.getInstance.router.push(location, extra: extra);
         WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
           await Future.delayed(Duration(milliseconds: 500));
-          JsProvider.replaceCurrentUrl(path: location);
+          await js_provider.loadLibrary();
+          js_provider.JsProvider.replaceCurrentUrl(path: location);
         });
       } else {
         RouterManager.getInstance.router.go(location, extra: extra);

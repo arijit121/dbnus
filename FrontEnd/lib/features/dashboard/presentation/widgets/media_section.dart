@@ -7,15 +7,16 @@ import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/constants/api_url_const.dart';
 import 'package:dbnus/shared/utils/screen_utils.dart';
-import 'package:dbnus/shared/utils/pop_up_items.dart';
+import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
 import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
-import 'package:dbnus/shared/ui/organisms/carousels/carousel_slider.dart';
-import 'package:dbnus/shared/ui/organisms/video/youtube_video_player.dart';
+import 'package:dbnus/shared/ui/organisms/carousels/carousel_slider.dart'
+    deferred as carousel_slider;
+import 'package:dbnus/shared/ui/organisms/deffer_loader/deferred_loader_widget.dart';
 import 'package:dbnus/navigation/router_name.dart';
 
-import '../../../../shared/ui/organisms/video/youtube_webview_flutter_player.dart';
-import '../../../../shared/ui/organisms/video/youtube_inappwebview_player.dart';
+import '../../../../shared/ui/organisms/video/youtube_inappwebview_player.dart'
+    deferred as youtube_inappwebview_player;
 
 class MediaSection extends StatelessWidget {
   const MediaSection({super.key});
@@ -30,10 +31,23 @@ class MediaSection extends StatelessWidget {
           icon: AssetsConst.featherYoutube,
           child: Stack(
             children: [
-              const YoutubeInAppWebviewPlayer(
-                videoUrl: "https://www.youtube.com/watch?v=CIfLE0CShbg",
-                height: 220,
-                fullScreen: true,
+              DeferredLoaderWidget(
+                loader: youtube_inappwebview_player.loadLibrary,
+                placeholder: const SizedBox(
+                  height: 220,
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: ColorConst.baseHexColor,
+                      strokeWidth: 2.5,
+                    ),
+                  ),
+                ),
+                builder: () =>
+                    youtube_inappwebview_player.YoutubeInAppWebviewPlayer(
+                  videoUrl: "https://www.youtube.com/watch?v=CIfLE0CShbg",
+                  height: 220,
+                  fullScreen: true,
+                ),
               ),
               Positioned.fill(
                 child: IgnorePointer(
@@ -66,8 +80,10 @@ class MediaSection extends StatelessWidget {
                 url: ApiUrlConst.testImgUrl(),
                 height: 180,
                 label: "Gallery",
-                onTap: () {
-                  PopUpItems.toastMessage("On Tap", ColorConst.baseHexColor);
+                onTap: () async {
+                  await pop_up_items.loadLibrary();
+                  pop_up_items.PopUpItems.toastMessage(
+                      "On Tap", ColorConst.baseHexColor);
                 },
               ),
             ),
@@ -86,20 +102,32 @@ class MediaSection extends StatelessWidget {
         _MediaCard(
           label: "Featured Collection",
           icon: AssetsConst.featherGrid,
-          child: CarouselSlider(
-            radius: 14,
-            autoScrollDuration: const Duration(seconds: 4),
-            imageList: List.generate(5, (int index) {
-              return index == 2
-                  ? ApiUrlConst.testImgUrl(aspectRatio: 16 / 9)
-                  : ApiUrlConst.testImgUrl();
-            }),
-            onTap: (index) {
-              kIsWeb
-                  ? context.goNamed(RouteName.games)
-                  : context.pushNamed(RouteName.games);
-            },
-            height: 400,
+          child: DeferredLoaderWidget(
+            loader: carousel_slider.loadLibrary,
+            placeholder: const SizedBox(
+              height: 400,
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: ColorConst.baseHexColor,
+                  strokeWidth: 2.5,
+                ),
+              ),
+            ),
+            builder: () => carousel_slider.CarouselSlider(
+              radius: 14,
+              autoScrollDuration: const Duration(seconds: 4),
+              imageList: List.generate(5, (int index) {
+                return index == 2
+                    ? ApiUrlConst.testImgUrl(aspectRatio: 16 / 9)
+                    : ApiUrlConst.testImgUrl();
+              }),
+              onTap: (index) {
+                kIsWeb
+                    ? context.goNamed(RouteName.games)
+                    : context.pushNamed(RouteName.games);
+              },
+              height: 400,
+            ),
           ),
         ),
       ],

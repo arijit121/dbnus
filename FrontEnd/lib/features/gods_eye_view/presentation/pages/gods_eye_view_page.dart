@@ -13,14 +13,20 @@ import 'package:dbnus/features/gods_eye_view/domain/entities/sensor_mode.dart';
 import 'package:dbnus/features/gods_eye_view/presentation/bloc/gods_eye_view_bloc.dart';
 import 'package:dbnus/features/gods_eye_view/presentation/bloc/gods_eye_view_event.dart';
 import 'package:dbnus/features/gods_eye_view/presentation/bloc/gods_eye_view_state.dart';
-import 'package:dbnus/features/gods_eye_view/presentation/widgets/cctv_feed_dialog.dart';
-import 'package:dbnus/features/gods_eye_view/presentation/widgets/cockpit_hud_view.dart';
-import 'package:dbnus/features/gods_eye_view/presentation/widgets/contact_detail_sheet.dart';
-import 'package:dbnus/features/gods_eye_view/presentation/widgets/first_run_launcher_dialog.dart';
+import 'package:dbnus/features/gods_eye_view/presentation/widgets/cctv_feed_dialog.dart'
+    deferred as cctv_feed_dialog;
+import 'package:dbnus/features/gods_eye_view/presentation/widgets/cockpit_hud_view.dart'
+    deferred as cockpit_hud_view;
+import 'package:dbnus/features/gods_eye_view/presentation/widgets/contact_detail_sheet.dart'
+    deferred as contact_detail_sheet;
+import 'package:dbnus/features/gods_eye_view/presentation/widgets/first_run_launcher_dialog.dart'
+    deferred as first_run_launcher_dialog;
 import 'package:dbnus/features/gods_eye_view/presentation/widgets/layer_control_drawer.dart';
 import 'package:dbnus/features/gods_eye_view/presentation/widgets/sensor_shader_overlay.dart';
 import 'package:dbnus/features/gods_eye_view/presentation/widgets/tactical_hud_overlay.dart';
-import 'package:dbnus/features/gods_eye_view/presentation/widgets/voice_analyst_bar.dart';
+import 'package:dbnus/features/gods_eye_view/presentation/widgets/voice_analyst_bar.dart'
+    deferred as voice_analyst_bar;
+import 'package:dbnus/shared/ui/organisms/deffer_loader/deferred_loader_widget.dart';
 
 /// God's Eye View (GEV) Master Screen:
 /// Live open-source spatial intelligence simulator with photorealistic / tactical
@@ -213,11 +219,20 @@ class _GodsEyeViewViewState extends State<_GodsEyeViewView> {
                 // 2. Cockpit Mode Heads-Up Display
                 if (state.isCockpitMode &&
                     state.selectedContact is FlightContact)
-                  CockpitHudView(
-                    flight: state.selectedContact as FlightContact,
-                    allFlights: state.flights,
-                    sensorMode: state.sensorMode,
-                    bloc: bloc,
+                  DeferredLoaderWidget(
+                    loader: cockpit_hud_view.loadLibrary,
+                    placeholder: Center(
+                      child: CircularProgressIndicator(
+                        color: hudColor,
+                        strokeWidth: 2,
+                      ),
+                    ),
+                    builder: () => cockpit_hud_view.CockpitHudView(
+                      flight: state.selectedContact as FlightContact,
+                      allFlights: state.flights,
+                      sensorMode: state.sensorMode,
+                      bloc: bloc,
+                    ),
                   ),
 
                 // 3. Tactical Military HUD Overlay
@@ -252,19 +267,32 @@ class _GodsEyeViewViewState extends State<_GodsEyeViewView> {
                             maxHeight: MediaQuery.of(context).size.height * 0.45,
                           ),
                         child: SingleChildScrollView(
-                          child: ContactDetailSheet(
-                            contact: state.selectedContact!,
-                            sensorMode: state.sensorMode,
-                            bloc: bloc,
-                            onViewCctv: () {
-                              if (state.selectedContact is CctvCameraContact) {
-                                _showCctvFeed(
-                                  context,
-                                  state.selectedContact as CctvCameraContact,
-                                  state.sensorMode,
-                                );
-                              }
-                            },
+                          child: DeferredLoaderWidget(
+                            loader: contact_detail_sheet.loadLibrary,
+                            placeholder: SizedBox(
+                              height: 120,
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  color: hudColor,
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
+                            builder: () =>
+                                contact_detail_sheet.ContactDetailSheet(
+                              contact: state.selectedContact!,
+                              sensorMode: state.sensorMode,
+                              bloc: bloc,
+                              onViewCctv: () {
+                                if (state.selectedContact is CctvCameraContact) {
+                                  _showCctvFeed(
+                                    context,
+                                    state.selectedContact as CctvCameraContact,
+                                    state.sensorMode,
+                                  );
+                                }
+                              },
+                            ),
                           ),
                         ),
                       ),
@@ -935,25 +963,34 @@ class _GodsEyeViewViewState extends State<_GodsEyeViewView> {
     return markers;
   }
 
-  void _showVoiceAnalyst(
-      BuildContext context, GodsEyeViewBloc bloc, SensorMode mode) {
+  Future<void> _showVoiceAnalyst(
+      BuildContext context, GodsEyeViewBloc bloc, SensorMode mode) async {
+    await voice_analyst_bar.loadLibrary();
+    if (!context.mounted) return;
     showDialog(
       context: context,
-      builder: (_) => VoiceAnalystDialog(bloc: bloc, sensorMode: mode),
+      builder: (_) =>
+          voice_analyst_bar.VoiceAnalystDialog(bloc: bloc, sensorMode: mode),
     );
   }
 
-  void _showCctvFeed(
-      BuildContext context, CctvCameraContact cam, SensorMode mode) {
+  Future<void> _showCctvFeed(
+      BuildContext context, CctvCameraContact cam, SensorMode mode) async {
+    await cctv_feed_dialog.loadLibrary();
+    if (!context.mounted) return;
     showDialog(
       context: context,
-      builder: (_) => CctvFeedDialog(camera: cam, sensorMode: mode),
+      builder: (_) =>
+          cctv_feed_dialog.CctvFeedDialog(camera: cam, sensorMode: mode),
     );
   }
 
-  void _showMissionControl(
-      BuildContext context, GodsEyeViewBloc bloc, Color hudColor) {
-    FirstRunLauncherDialog.show(context, bloc, hudColor);
+  Future<void> _showMissionControl(
+      BuildContext context, GodsEyeViewBloc bloc, Color hudColor) async {
+    await first_run_launcher_dialog.loadLibrary();
+    if (!context.mounted) return;
+    first_run_launcher_dialog.FirstRunLauncherDialog.show(
+        context, bloc, hudColor);
   }
 }
 

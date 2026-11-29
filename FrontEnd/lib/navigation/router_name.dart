@@ -20,9 +20,6 @@ class RouteName {
   static const String openStreetMap = "/open-street-map";
   static const String gravityOrbit = "/gravity-orbit";
   static const String ludoGame = "/ludo-game";
-  static const String cyberRunner = "/cyber-runner";
-  static const String spaceFlight3d = "/space-flight-3d";
-  static const String glbModelGame = "/glb-model-game";
   static const String orbitalCollector = "/orbital-collector";
   static const String llamaChat = "/llama-chat";
   static const String llmPlayground = "/llm-playground";

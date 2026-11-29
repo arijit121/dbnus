@@ -3,9 +3,15 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:in_app_update/in_app_update.dart';
-import 'package:new_version_plus/new_version_plus.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:in_app_update/in_app_update.dart'
+    deferred as in_app_update
+    show AppUpdateResult, InAppUpdate, UpdateAvailability;
+import 'package:new_version_plus/new_version_plus.dart'
+    deferred as new_version_plus
+    show NewVersionPlus;
+import 'package:package_info_plus/package_info_plus.dart'
+    deferred as package_info_plus
+    show PackageInfo;
 
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
@@ -13,7 +19,7 @@ import 'package:dbnus/shared/utils/text_utils.dart';
 import 'package:dbnus/shared/ui/atoms/buttons/custom_button.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/core/services/context_service.dart';
-import 'package:dbnus/core/services/open_service.dart';
+import 'package:dbnus/core/services/open_service.dart' deferred as open_service;
 
 class AppUpdater {
   static Future<void> startUpdate({bool? isForceUpdate}) async {
@@ -56,8 +62,12 @@ class AppUpdater {
   }
 
   static Future<void> _checkAndUpdateIos({bool? isForceUpdate}) async {
-    PackageInfo packageInfo = await PackageInfo.fromPlatform();
-    final newVersion = NewVersionPlus(
+    await Future.wait([
+      package_info_plus.loadLibrary(),
+      new_version_plus.loadLibrary(),
+    ]);
+    final packageInfo = await package_info_plus.PackageInfo.fromPlatform();
+    final newVersion = new_version_plus.NewVersionPlus(
         iOSId: packageInfo.packageName, iOSAppStoreCountry: "us");
     final response = await newVersion.getVersionStatus();
 
@@ -113,7 +123,9 @@ class AppUpdater {
           ),
         );
         if (result == "Y") {
-          OpenService.openUrl(uri: Uri.parse(appStoreListingURL ?? ""));
+          await open_service.loadLibrary();
+          open_service.OpenService.openUrl(
+              uri: Uri.parse(appStoreListingURL ?? ""));
         } else if (isForceUpdate == true) {
           SystemChannels.platform.invokeMethod('SystemNavigator.pop');
         }
@@ -122,11 +134,13 @@ class AppUpdater {
   }
 
   static Future<void> _checkForFlexibleUpdateAndUpdate() async {
-    InAppUpdate.checkForUpdate().then((info) {
-      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
-        InAppUpdate.startFlexibleUpdate().then((appUpdateResult) {
-          if (appUpdateResult == AppUpdateResult.success) {
-            InAppUpdate.completeFlexibleUpdate().then((_) {
+    await in_app_update.loadLibrary();
+    in_app_update.InAppUpdate.checkForUpdate().then((info) {
+      if (info.updateAvailability ==
+          in_app_update.UpdateAvailability.updateAvailable) {
+        in_app_update.InAppUpdate.startFlexibleUpdate().then((appUpdateResult) {
+          if (appUpdateResult == in_app_update.AppUpdateResult.success) {
+            in_app_update.InAppUpdate.completeFlexibleUpdate().then((_) {
               AppLog.i("Success!");
             }).catchError((e, s) {
               AppLog.e(e.toString(), stackTrace: s);
@@ -142,10 +156,12 @@ class AppUpdater {
   }
 
   static Future<void> _checkForImmediateUpdateAndUpdate() async {
-    InAppUpdate.checkForUpdate().then((info) {
-      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
-        InAppUpdate.performImmediateUpdate().then((onValue) async {
-          if (onValue == AppUpdateResult.userDeniedUpdate) {
+    await in_app_update.loadLibrary();
+    in_app_update.InAppUpdate.checkForUpdate().then((info) {
+      if (info.updateAvailability ==
+          in_app_update.UpdateAvailability.updateAvailable) {
+        in_app_update.InAppUpdate.performImmediateUpdate().then((onValue) async {
+          if (onValue == in_app_update.AppUpdateResult.userDeniedUpdate) {
             await SystemNavigator.pop();
           }
         }).catchError((e, s) {

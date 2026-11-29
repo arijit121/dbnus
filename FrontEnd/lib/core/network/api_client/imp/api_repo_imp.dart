@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+import 'package:http/http.dart'
+    deferred as http
+    show MultipartFile, MultipartRequest, Request, get;
 import 'package:http_parser/http_parser.dart' deferred as http_parser;
 import 'package:mime/mime.dart' deferred as mime;
 
@@ -23,6 +25,7 @@ class ApiRepoImp extends ApiRepo {
     Duration? timeOut,
   }) async {
     try {
+      await http.loadLibrary();
       Map<String, String> stringQueryParameters = <String, String>{};
       queryParameters?.forEach((key, value) {
         if (value != null) {
@@ -35,8 +38,8 @@ class ApiRepoImp extends ApiRepo {
       Uri url = stringQueryParameters.isNotEmpty
           ? Uri.parse(uri).replace(queryParameters: stringQueryParameters)
           : Uri.parse(uri);
-      http.Request request = http.Request(method.value, url);
-      http.MultipartRequest requestFormData =
+      final request = http.Request(method.value, url);
+      final requestFormData =
           http.MultipartRequest(method.value, url);
       AppLog.i(tag: "$tag Method", method.value, time: DateTime.now());
       AppLog.i(tag: "$tag Url", "$url", time: DateTime.now());
@@ -106,7 +109,7 @@ class ApiRepoImp extends ApiRepo {
             .addAll(headers ?? {});
       }
       DateTime requestTime = DateTime.now();
-      http.StreamedResponse response =
+      final response =
           await (bodyData?.bodyTypeStatus == BodyTypeStatus.formData
                   ? requestFormData
                   : request)
@@ -146,6 +149,7 @@ class ApiRepoImp extends ApiRepo {
     Duration? timeOut,
   }) async {
     try {
+      await http.loadLibrary();
       Map<String, String> stringQueryParameters = <String, String>{};
       queryParameters?.forEach((key, value) {
         if (value != null) {
@@ -161,7 +165,7 @@ class ApiRepoImp extends ApiRepo {
 
       AppLog.i(tag: "$tag Url", url, time: DateTime.now());
       DateTime requestTime = DateTime.now();
-      http.Response response =
+      final response =
           await http.get(url, headers: headers).timeout(timeOut ?? timeout());
       if (response.statusCode == 200) {
         AppLog.i(
@@ -192,6 +196,7 @@ class ApiRepoImp extends ApiRepo {
     Duration? timeOut,
   }) async {
     try {
+      await http.loadLibrary();
       Map<String, String> stringQueryParameters = <String, String>{};
       queryParameters?.forEach((key, value) {
         if (value != null) {
@@ -204,8 +209,8 @@ class ApiRepoImp extends ApiRepo {
       Uri url = stringQueryParameters.isNotEmpty
           ? Uri.parse(uri).replace(queryParameters: stringQueryParameters)
           : Uri.parse(uri);
-      http.Request request = http.Request(method.value, url);
-      http.MultipartRequest requestFormData =
+      final request = http.Request(method.value, url);
+      final requestFormData =
           http.MultipartRequest(method.value, url);
       AppLog.i(tag: "$tag Method", method.value, time: DateTime.now());
       AppLog.i(tag: "$tag Url", "$url", time: DateTime.now());
@@ -275,7 +280,7 @@ class ApiRepoImp extends ApiRepo {
             .addAll(headers ?? {});
       }
       DateTime requestTime = DateTime.now();
-      http.StreamedResponse response =
+      final response =
           await (bodyData?.bodyTypeStatus == BodyTypeStatus.formData
                   ? requestFormData
                   : request)

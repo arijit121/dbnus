@@ -36,12 +36,6 @@ import 'package:dbnus/features/game/presentation/pages/games/gravity_orbit_game.
     deferred as gravity_orbit;
 import 'package:dbnus/features/game/presentation/pages/games/ludo_game.dart'
     deferred as ludo_game;
-import 'package:dbnus/features/game/presentation/pages/three_js/three_js_game.dart'
-    deferred as cyber_runner;
-import 'package:dbnus/features/game/presentation/pages/three_js/space_flight_3d_game.dart'
-    deferred as space_flight_3d;
-import 'package:dbnus/features/game/presentation/pages/three_js/glb_model_game.dart'
-    deferred as glb_model_game;
 import 'package:dbnus/features/game/presentation/pages/game_flutter_scene/orbital_collector_page.dart'
     deferred as orbital_collector;
 import 'package:dbnus/features/llama_chat/presentation/pages/llama_chat_page.dart'
@@ -53,9 +47,11 @@ import 'package:dbnus/features/open_street_map/presentation/pages/open_street_ma
 import 'package:dbnus/features/gods_eye_view/presentation/pages/gods_eye_view_page.dart'
     deferred as gods_eye_view;
 import 'package:dbnus/core/services/crash/ui/crash_ui.dart' deferred as crash;
-import 'package:dbnus/core/services/value_handler.dart';
+import 'package:dbnus/core/services/value_handler.dart'
+    deferred as value_handler;
 import 'package:dbnus/shared/ui/molecules/error/error_route_widget.dart'
     deferred as error_route_widget;
+import 'package:dbnus/shared/ui/organisms/deffer_loader/deferred_loader_widget.dart';
 import 'package:dbnus/navigation/router_name.dart';
 
 class RouterManager {
@@ -77,7 +73,8 @@ class RouterManager {
       GlobalKey<NavigatorState>();
 
   /// Add route to history
-  void _addRoute(GoRouterState route) {
+  Future<void> _addRoute(GoRouterState route) async {
+    await value_handler.loadLibrary();
     RouteModel data = RouteModel(
         name: route.name,
         path: route.path,
@@ -87,7 +84,7 @@ class RouterManager {
         extra: route.extra);
     // Avoid duplicates if the same route is pushed consecutively
     if ((routeHistory.isEmpty || routeHistory.last.uri != data.uri) &&
-        ValueHandler.isTextNotEmptyOrNull(data.uri)) {
+        value_handler.ValueHandler.isTextNotEmptyOrNull(data.uri)) {
       routeHistory.add(data);
 
       // Maintain max history size
@@ -108,12 +105,11 @@ class RouterManager {
         path: RouteName.initialView,
         pageBuilder: (BuildContext context, GoRouterState state) {
           return _slideTransition(
-            dashboard.DashBoardPage(key: const Key("0")),
+            DeferredLoaderWidget(
+              loader: dashboard.loadLibrary,
+              builder: () => dashboard.DashBoardPage(key: const Key("0")),
+            ),
           );
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await dashboard.loadLibrary();
-          return null;
         },
       ),
       GoRoute(
@@ -121,12 +117,11 @@ class RouterManager {
         path: RouteName.leaderBoard,
         pageBuilder: (BuildContext context, GoRouterState state) {
           return _slideTransition(
-            leaderboard.LeaderBoard(key: const Key("1")),
+            DeferredLoaderWidget(
+              loader: leaderboard.loadLibrary,
+              builder: () => leaderboard.LeaderBoard(key: const Key("1")),
+            ),
           );
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await leaderboard.loadLibrary();
-          return null;
         },
       ),
       GoRoute(
@@ -134,12 +129,11 @@ class RouterManager {
         path: RouteName.order,
         pageBuilder: (BuildContext context, GoRouterState state) {
           return _slideTransition(
-            order.Order(key: const Key("2")),
+            DeferredLoaderWidget(
+              loader: order.loadLibrary,
+              builder: () => order.Order(key: const Key("2")),
+            ),
           );
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await order.loadLibrary();
-          return null;
         },
       ),
       GoRoute(
@@ -147,12 +141,11 @@ class RouterManager {
         path: RouteName.games,
         pageBuilder: (BuildContext context, GoRouterState state) {
           return _slideTransition(
-            games.GameDashboard(key: const Key("3")),
+            DeferredLoaderWidget(
+              loader: games.loadLibrary,
+              builder: () => games.GameDashboard(key: const Key("3")),
+            ),
           );
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await games.loadLibrary();
-          return null;
         },
       ),
       GoRoute(
@@ -160,16 +153,15 @@ class RouterManager {
         path: RouteName.massage,
         pageBuilder: (BuildContext context, GoRouterState state) {
           return _slideTransition(
-            landing.LandingUi(
-              key: const Key("-1"),
-              index: -1,
-              ui: const SizedBox.shrink(),
+            DeferredLoaderWidget(
+              loader: landing.loadLibrary,
+              builder: () => landing.LandingUi(
+                key: const Key("-1"),
+                index: -1,
+                ui: const SizedBox.shrink(),
+              ),
             ),
           );
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await landing.loadLibrary();
-          return null;
         },
       ),
       GoRoute(
@@ -177,16 +169,18 @@ class RouterManager {
         path: "${RouteName.orderDetails}/:order_id",
         builder: (BuildContext context, GoRouterState state) {
           if (state.pathParameters["order_id"]?.isNotEmpty == true) {
-            return order_details.OrderDetails(
-              orderId: state.pathParameters["order_id"] ?? "",
+            return DeferredLoaderWidget(
+              loader: order_details.loadLibrary,
+              builder: () => order_details.OrderDetails(
+                orderId: state.pathParameters["order_id"] ?? "",
+              ),
             );
           } else {
-            return error_route_widget.ErrorRouteWidget();
+            return DeferredLoaderWidget(
+              loader: error_route_widget.loadLibrary,
+              builder: () => error_route_widget.ErrorRouteWidget(),
+            );
           }
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await order_details.loadLibrary();
-          return null;
         },
       ),
       GoRoute(
@@ -194,202 +188,157 @@ class RouterManager {
         path: "${RouteName.webViewPaymentStatusWeb}/:pg_type",
         builder: (BuildContext context, GoRouterState state) {
           if (kIsWeb) {
-            return web_view_payment_gateway_status
-                .WebViewPaymentGatewayStatus();
+            return DeferredLoaderWidget(
+              loader: web_view_payment_gateway_status.loadLibrary,
+              builder: () => web_view_payment_gateway_status
+                  .WebViewPaymentGatewayStatus(),
+            );
           } else {
-            return error_route_widget.ErrorRouteWidget();
+            return DeferredLoaderWidget(
+              loader: error_route_widget.loadLibrary,
+              builder: () => error_route_widget.ErrorRouteWidget(),
+            );
           }
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await web_view_payment_gateway_status.loadLibrary();
-          return null;
         },
       ),
       GoRoute(
         name: RouteName.bioData,
         path: RouteName.bioData,
         builder: (BuildContext context, GoRouterState state) {
-          return flutter_bio_data.BioData();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await flutter_bio_data.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: flutter_bio_data.loadLibrary,
+            builder: () => flutter_bio_data.BioData(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.ticTacToe,
         path: RouteName.ticTacToe,
         builder: (BuildContext context, GoRouterState state) {
-          return tic_tac_toe.TicTacToePage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await tic_tac_toe.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: tic_tac_toe.loadLibrary,
+            builder: () => tic_tac_toe.TicTacToePage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.colorMatch,
         path: RouteName.colorMatch,
         builder: (BuildContext context, GoRouterState state) {
-          return color_match.ColorMatchPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await color_match.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: color_match.loadLibrary,
+            builder: () => color_match.ColorMatchPage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.snakeGame,
         path: RouteName.snakeGame,
         builder: (BuildContext context, GoRouterState state) {
-          return snake_game.SnakeGamePage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await snake_game.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: snake_game.loadLibrary,
+            builder: () => snake_game.SnakeGamePage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.reactionTime,
         path: RouteName.reactionTime,
         builder: (BuildContext context, GoRouterState state) {
-          return reaction_time.ReactionTimePage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await reaction_time.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: reaction_time.loadLibrary,
+            builder: () => reaction_time.ReactionTimePage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.spaceShooter,
         path: RouteName.spaceShooter,
         builder: (BuildContext context, GoRouterState state) {
-          return space_shooter.SpaceShooterPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await space_shooter.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: space_shooter.loadLibrary,
+            builder: () => space_shooter.SpaceShooterPage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.brickBreaker,
         path: RouteName.brickBreaker,
         builder: (BuildContext context, GoRouterState state) {
-          return brick_breaker.BrickBreakerPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await brick_breaker.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: brick_breaker.loadLibrary,
+            builder: () => brick_breaker.BrickBreakerPage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.openStreetMap,
         path: RouteName.openStreetMap,
         builder: (BuildContext context, GoRouterState state) {
-          return open_street_map.OpenStreetMapPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await open_street_map.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: open_street_map.loadLibrary,
+            builder: () => open_street_map.OpenStreetMapPage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.gravityOrbit,
         path: RouteName.gravityOrbit,
         builder: (BuildContext context, GoRouterState state) {
-          return gravity_orbit.GravityOrbitPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await gravity_orbit.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: gravity_orbit.loadLibrary,
+            builder: () => gravity_orbit.GravityOrbitPage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.ludoGame,
         path: RouteName.ludoGame,
         builder: (BuildContext context, GoRouterState state) {
-          return ludo_game.LudoGamePage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await ludo_game.loadLibrary();
-          return null;
-        },
-      ),
-      GoRoute(
-        name: RouteName.cyberRunner,
-        path: RouteName.cyberRunner,
-        builder: (BuildContext context, GoRouterState state) {
-          return cyber_runner.CyberRunnerPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await cyber_runner.loadLibrary();
-          return null;
-        },
-      ),
-      GoRoute(
-        name: RouteName.spaceFlight3d,
-        path: RouteName.spaceFlight3d,
-        builder: (BuildContext context, GoRouterState state) {
-          return space_flight_3d.SpaceFlight3dGamePage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await space_flight_3d.loadLibrary();
-          return null;
-        },
-      ),
-      GoRoute(
-        name: RouteName.glbModelGame,
-        path: RouteName.glbModelGame,
-        builder: (BuildContext context, GoRouterState state) {
-          return glb_model_game.GlbModelGamePage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await glb_model_game.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: ludo_game.loadLibrary,
+            builder: () => ludo_game.LudoGamePage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.orbitalCollector,
         path: RouteName.orbitalCollector,
         builder: (BuildContext context, GoRouterState state) {
-          return orbital_collector.OrbitalCollectorPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await orbital_collector.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: orbital_collector.loadLibrary,
+            builder: () => orbital_collector.OrbitalCollectorPage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.llamaChat,
         path: RouteName.llamaChat,
         builder: (BuildContext context, GoRouterState state) {
-          return llama_chat.LlamaChatPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await llama_chat.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: llama_chat.loadLibrary,
+            builder: () => llama_chat.LlamaChatPage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.llmPlayground,
         path: RouteName.llmPlayground,
         builder: (BuildContext context, GoRouterState state) {
-          return llm_playground.LlmPlaygroundPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await llm_playground.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: llm_playground.loadLibrary,
+            builder: () => llm_playground.LlmPlaygroundPage(),
+          );
         },
       ),
       GoRoute(
         name: RouteName.godsEyeView,
         path: RouteName.godsEyeView,
         builder: (BuildContext context, GoRouterState state) {
-          return gods_eye_view.GodsEyeViewPage();
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await gods_eye_view.loadLibrary();
-          return null;
+          return DeferredLoaderWidget(
+            loader: gods_eye_view.loadLibrary,
+            builder: () => gods_eye_view.GodsEyeViewPage(),
+          );
         },
       ),
       GoRoute(
@@ -397,16 +346,18 @@ class RouterManager {
         path: RouteName.error,
         builder: (BuildContext context, GoRouterState state) {
           if (state.extra is Map<String, dynamic>) {
-            return crash.CrashUi(
-              errorDetails: state.extra as Map<String, dynamic>,
+            return DeferredLoaderWidget(
+              loader: crash.loadLibrary,
+              builder: () => crash.CrashUi(
+                errorDetails: state.extra as Map<String, dynamic>,
+              ),
             );
           } else {
-            return error_route_widget.ErrorRouteWidget();
+            return DeferredLoaderWidget(
+              loader: error_route_widget.loadLibrary,
+              builder: () => error_route_widget.ErrorRouteWidget(),
+            );
           }
-        },
-        redirect: (BuildContext context, GoRouterState state) async {
-          await crash.loadLibrary();
-          return null;
         },
       ),
 
@@ -456,10 +407,12 @@ class RouterManager {
       //   },
       // ),
     ],
-    errorBuilder: (context, state) => error_route_widget.ErrorRouteWidget(),
+    errorBuilder: (context, state) => DeferredLoaderWidget(
+      loader: error_route_widget.loadLibrary,
+      builder: () => error_route_widget.ErrorRouteWidget(),
+    ),
     redirect: (BuildContext context, GoRouterState state) async {
-      getInstance._addRoute(state);
-      await error_route_widget.loadLibrary();
+      await getInstance._addRoute(state);
       return null;
     },
   );

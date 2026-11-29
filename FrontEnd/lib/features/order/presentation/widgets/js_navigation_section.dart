@@ -1,4 +1,5 @@
-import 'package:dbnus/shared/ui/atoms/indicators/loading_widget.dart';
+import 'package:dbnus/shared/ui/atoms/indicators/loading_widget.dart'
+    deferred as loading_widget;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -6,13 +7,15 @@ import 'package:dbnus/shared/constants/assects_const.dart';
 
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/navigation/custom_router/custom_route.dart';
+import 'package:dbnus/navigation/custom_router/custom_route.dart'
+    deferred as custom_route;
 import 'package:dbnus/navigation/router_name.dart';
-import 'package:dbnus/core/services/JsService/provider/js_provider.dart';
-import 'package:dbnus/core/services/file_picker.dart';
-import 'package:dbnus/shared/utils/pop_up_items.dart';
+import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
+    deferred as js_provider;
+import 'package:dbnus/core/services/file_picker.dart' deferred as file_picker;
+import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
 
-import '../../../../core/config/app_config.dart';
+import '../../../../core/config/app_config.dart' deferred as app_config;
 import 'order_tool_tile.dart';
 
 class JsNavigationSection extends StatelessWidget {
@@ -43,8 +46,9 @@ class JsNavigationSection extends StatelessWidget {
             subtitle: "Load JS and pass value with callback",
             color: const Color(0xFF8E44AD),
             onTap: () async {
-              String? value =
-                  await JsProvider.loadJsAndPassValueWithCallbackAsync(
+              await js_provider.loadLibrary();
+              String? value = await js_provider.JsProvider
+                  .loadJsAndPassValueWithCallbackAsync(
                       value: "testvdshvhfvsfhvs");
               AppLog.i(value);
             },
@@ -56,7 +60,8 @@ class JsNavigationSection extends StatelessWidget {
             subtitle: "Change browser URL to /test",
             color: ColorConst.lightBlue,
             onTap: () async {
-              await JsProvider.changeUrl(path: "/test");
+              await js_provider.loadLibrary();
+              await js_provider.JsProvider.changeUrl(path: "/test");
             },
           ),
           _buildDivider(),
@@ -65,8 +70,9 @@ class JsNavigationSection extends StatelessWidget {
             title: "File Picker",
             subtitle: "Pick a file from your device",
             color: ColorConst.deepGreen,
-            onTap: () {
-              CustomFilePicker.customFilePicker();
+            onTap: () async {
+              await file_picker.loadLibrary();
+              file_picker.CustomFilePicker.customFilePicker();
             },
           ),
           _buildDivider(),
@@ -75,8 +81,10 @@ class JsNavigationSection extends StatelessWidget {
             title: "Clear & Navigate to LeaderBoard",
             subtitle: "Clear stack and go to leaderboard",
             color: ColorConst.red,
-            onTap: () {
-              CustomRoute.clearAndNavigateName(RouteName.leaderBoard);
+            onTap: () async {
+              await custom_route.loadLibrary();
+              custom_route.CustomRoute.clearAndNavigateName(
+                  RouteName.leaderBoard);
             },
           ),
           _buildDivider(),
@@ -97,11 +105,12 @@ class JsNavigationSection extends StatelessWidget {
             title: "Show Success",
             subtitle: "Display success message popup",
             color: ColorConst.green,
-            onTap: () {
-              PopUpItems.customMsgDialog(
+            onTap: () async {
+              await pop_up_items.loadLibrary();
+              pop_up_items.PopUpItems.customMsgDialog(
                   title: "Success",
                   content: "Thank you, transaction complete.",
-                  type: DialogType.success);
+                  type: pop_up_items.DialogType.success);
             },
           ),
           _buildDivider(),
@@ -110,8 +119,9 @@ class JsNavigationSection extends StatelessWidget {
             title: "Show Toast",
             subtitle: "Display a toast message",
             color: ColorConst.primaryDark,
-            onTap: () {
-              PopUpItems.toastMessage(
+            onTap: () async {
+              await pop_up_items.loadLibrary();
+              pop_up_items.PopUpItems.toastMessage(
                   "Show tost msg..", ColorConst.primaryDark);
             },
           ),
@@ -135,8 +145,9 @@ class JsNavigationSection extends StatelessWidget {
                     child: Scaffold(
                       body: Center(
                         child: ElevatedButton(
-                          onPressed: () {
-                            PopUpItems.toastMessage(
+                          onPressed: () async {
+                            await pop_up_items.loadLibrary();
+                            pop_up_items.PopUpItems.toastMessage(
                               "Error occurred",
                               Colors.red,
                               scaffoldState: scaffoldKey.currentState,
@@ -158,7 +169,9 @@ class JsNavigationSection extends StatelessWidget {
             subtitle: "Display a loading widget",
             color: ColorConst.primaryDark,
             onTap: () async {
-              final data = await showHideLoading(function: () async {
+              await loading_widget.loadLibrary();
+              final data =
+                  await loading_widget.showHideLoading(function: () async {
                 await Future.delayed(const Duration(seconds: 2));
                 return 5;
               });
@@ -183,9 +196,11 @@ class JsNavigationSection extends StatelessWidget {
             subtitle: "IP",
             color: ColorConst.primaryDark,
             onTap: () async {
-              final ip = await AppConfig().getWifiIp();
+              await Future.wait(
+                  [app_config.loadLibrary(), pop_up_items.loadLibrary()]);
+              final ip = await app_config.AppConfig().getWifiIp();
               if (ip != null) {
-                PopUpItems.toastMessage(ip, Colors.red);
+                pop_up_items.PopUpItems.toastMessage(ip, Colors.red);
               }
             },
           ),
@@ -196,9 +211,11 @@ class JsNavigationSection extends StatelessWidget {
             subtitle: "IP",
             color: ColorConst.primaryDark,
             onTap: () async {
-              final ipV4 = await AppConfig().getWifiIpV4();
+              await Future.wait(
+                  [app_config.loadLibrary(), pop_up_items.loadLibrary()]);
+              final ipV4 = await app_config.AppConfig().getWifiIpV4();
               if (ipV4 != null) {
-                PopUpItems.toastMessage(ipV4, Colors.red);
+                pop_up_items.PopUpItems.toastMessage(ipV4, Colors.red);
               }
             },
           ),
@@ -209,9 +226,11 @@ class JsNavigationSection extends StatelessWidget {
             subtitle: "IP",
             color: ColorConst.primaryDark,
             onTap: () async {
-              final ipV4 = await AppConfig().getWifiIpV6();
+              await Future.wait(
+                  [app_config.loadLibrary(), pop_up_items.loadLibrary()]);
+              final ipV4 = await app_config.AppConfig().getWifiIpV6();
               if (ipV4 != null) {
-                PopUpItems.toastMessage(ipV4, Colors.red);
+                pop_up_items.PopUpItems.toastMessage(ipV4, Colors.red);
               }
             },
           ),

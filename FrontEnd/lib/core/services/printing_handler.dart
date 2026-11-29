@@ -2,29 +2,36 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:printing/printing.dart';
+import 'package:printing/printing.dart' deferred as printing show Printing;
 
 import '../../shared/constants/color_const.dart';
 import '../../shared/extensions/logger_extension.dart';
-import '../../shared/ui/atoms/indicators/loading_widget.dart';
-import '../../shared/utils/pop_up_items.dart';
+import '../../shared/ui/atoms/indicators/loading_widget.dart'
+    deferred as loading_widget;
+import '../../shared/utils/pop_up_items.dart' deferred as pop_up_items;
 import '../models/custom_file.dart';
-import '../network/api_client/repo/api_repo.dart';
+import '../network/api_client/repo/api_repo.dart' deferred as api_repo;
 import 'context_service.dart';
 
 class PrintingHandler {
   static Future<void> printPdfFromUrl(
       {required String url, String? fileName}) async {
     try {
-      showLoading();
+      await Future.wait([
+        loading_widget.loadLibrary(),
+        api_repo.loadLibrary(),
+      ]);
+      loading_widget.showLoading();
 
-      final response = await ApiEngine.instance
+      final response = await api_repo.ApiEngine.instance
           .urlToByte(uri: url, tag: "Bytes ${fileName ?? ""}");
 
-      hideLoading();
+      loading_widget.hideLoading();
 
       if (response == null) {
-        PopUpItems.toastMessage('Failed to load PDF', ColorConst.red);
+        await pop_up_items.loadLibrary();
+        pop_up_items.PopUpItems.toastMessage(
+            'Failed to load PDF', ColorConst.red);
         return;
       }
 
@@ -54,7 +61,8 @@ class PrintingHandler {
     required Uint8List pdfBytes,
     String? fileName,
   }) async {
-    final info = await Printing.info();
+    await printing.loadLibrary();
+    final info = await printing.Printing.info();
 
     // Direct print and listing printers are only supported on platforms with those capabilities
     if (info.canListPrinters && info.directPrint) {
@@ -64,7 +72,7 @@ class PrintingHandler {
         return;
       }
 
-      await Printing.directPrintPdf(
+      await printing.Printing.directPrintPdf(
         printer: printer,
         name: fileName ?? "Document",
         onLayout: (_) async => pdfBytes,
@@ -73,17 +81,20 @@ class PrintingHandler {
     }
 
     // Universal fallback for platforms without directPrint / canListPrinters support (e.g. Android, Web)
-    await Printing.layoutPdf(
+    await printing.Printing.layoutPdf(
       name: fileName ?? "Document",
       onLayout: (_) async => pdfBytes,
     );
   }
 
-  static Future<Printer?> pickCustomPrinter(BuildContext context) async {
-    final printers = await Printing.listPrinters();
+  static Future<dynamic> pickCustomPrinter(BuildContext context) async {
+    await printing.loadLibrary();
+    final printers = await printing.Printing.listPrinters();
 
     if (printers.isEmpty) {
-      PopUpItems.toastMessage('No printers found.', ColorConst.red);
+      await pop_up_items.loadLibrary();
+      pop_up_items.PopUpItems.toastMessage(
+          'No printers found.', ColorConst.red);
       return null;
     }
 
@@ -95,7 +106,7 @@ class PrintingHandler {
 
     if (!context.mounted) return null;
 
-    return showDialog<Printer>(
+    return showDialog<dynamic>(
       context: context,
       builder: (context) {
         return AlertDialog(

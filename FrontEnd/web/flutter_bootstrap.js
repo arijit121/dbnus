@@ -49,7 +49,7 @@ async function getConnectionDelay() {
     const latencyDelay = rtt * 2;
 
     // Combine both (70% speed, 30% latency)
-    const delay = speedDelay * 0.7 + latencyDelay * 0.3;
+    const delay = speedDelay * 0.75 + latencyDelay * 0.4;
 
     const finalDelay = clamp(delay);
 

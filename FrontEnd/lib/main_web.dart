@@ -1,6 +1,8 @@
 import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
     deferred as js_provider;
-import 'package:firebase_core/firebase_core.dart' deferred as firebase_core;
+import 'package:firebase_core/firebase_core.dart'
+    deferred as firebase_core
+    show Firebase;
 import 'package:flutter/foundation.dart' deferred as foundation;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -11,7 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dbnus/shared/constants/theme_const.dart';
 import 'package:dbnus/core/network/connection/bloc/connection_bloc.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/firebase_options.dart';
+import 'package:dbnus/firebase_options.dart' deferred as firebase_options;
 import 'package:dbnus/navigation/router_manager.dart';
 import 'package:dbnus/core/localization/bloc/localization_bloc.dart';
 import 'package:dbnus/core/localization/app_localizations/app_localizations.dart';
@@ -25,7 +27,8 @@ import 'package:dbnus/shared/utils/text_utils.dart';
 
 import 'navigation/url_strategy/url_strategy.dart' deferred as url_strategy;
 import 'package:flutter/rendering.dart';
-import 'core/services/crash/utils/crashlytics_error_classifier.dart';
+import 'core/services/crash/utils/crashlytics_error_classifier.dart'
+    deferred as crashlytics_error_classifier;
 
 Future<void> main() async {
   url_strategy.loadLibrary().then((_) {
@@ -38,9 +41,10 @@ Future<void> main() async {
   }
   SemanticsBinding.instance.ensureSemantics();
 
-  await firebase_core.loadLibrary();
+  await Future.wait(
+      [firebase_core.loadLibrary(), firebase_options.loadLibrary()]);
   await firebase_core.Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform);
+      options: firebase_options.DefaultFirebaseOptions.currentPlatform);
 /*  firebase_performance.loadLibrary().then((_) async {
     await firebase_performance.FirebasePerformance.instance
         .setPerformanceCollectionEnabled(true);
@@ -58,9 +62,11 @@ Future<void> main() async {
         tag: "FlutterError.onError");
 
     // Exception-level classification: recoverable operational errors → non-fatal.
+    await crashlytics_error_classifier.loadLibrary();
     final bool exceptionFatal = errorDetails.silent
         ? false
-        : CrashlyticsErrorClassifier.isFatal(exception);
+        : crashlytics_error_classifier.CrashlyticsErrorClassifier.isFatal(
+            exception);
     if (exceptionFatal) {
       AppLog.e(
         "${errorDetails.exception}",
@@ -108,11 +114,11 @@ class _MyWebAppState extends State<MyWebApp> {
         firebase_service.FirebaseService.generateToken()
       ]);
       await js_provider.loadLibrary();
-      foundation.loadLibrary().then((_) async {
-        if (foundation.kReleaseMode) {
-          await js_provider.JsProvider.installPWA();
-        }
-      });
+      // foundation.loadLibrary().then((_) async {
+      //   if (foundation.kReleaseMode) {
+      //     await js_provider.JsProvider.installPWA();
+      //   }
+      // });
       await js_provider.JsProvider.loadJs(jsPath: "assets/js/storage-utils.js");
     });
     super.initState();

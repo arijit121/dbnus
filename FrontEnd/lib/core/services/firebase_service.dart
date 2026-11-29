@@ -1,4 +1,5 @@
-import 'package:dbnus/core/services/notification_handler.dart';
+import 'package:dbnus/core/services/notification_handler.dart'
+    deferred as notification_handler;
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart'
     deferred as firebase_messaging;
@@ -88,7 +89,7 @@ class FirebaseService {
     await analytics.setConsent(analyticsStorageConsentGranted: true);
   }
 
-  static void showNotification(RemoteMessage message) {
+  static Future<void> showNotification(RemoteMessage message) async {
     var massagePayload = {
       'Title': message.data['title'],
       'Message': message.data['message'],
@@ -100,7 +101,9 @@ class FirebaseService {
 
     CustomNotificationModel customNotificationModel =
         CustomNotificationModel.fromJson(massagePayload);
-    NotificationHandler.showUpdateFlutterNotification(customNotificationModel,
+    await notification_handler.loadLibrary();
+    notification_handler.NotificationHandler.showUpdateFlutterNotification(
+        customNotificationModel,
         notificationId:
             FirebaseService._extractUniqueIdAsInt(message.messageId ?? ""));
   }

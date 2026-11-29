@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:dbnus/core/services/file_picker.dart';
+import 'package:dbnus/core/services/file_picker.dart' deferred as file_picker;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:speech_to_text/speech_to_text.dart' as stt;
-import 'package:permission_handler/permission_handler.dart';
+import 'package:speech_to_text/speech_to_text.dart'
+    deferred as stt
+    show ListenMode, SpeechListenOptions, SpeechToText;
+import 'package:dbnus/core/services/permission_service.dart'
+    deferred as permission_service;
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
@@ -41,12 +44,12 @@ class _LlmPlaygroundViewState extends State<_LlmPlaygroundView> {
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
-  final stt.SpeechToText _speechToText = stt.SpeechToText();
+  dynamic _speechToText;
   bool _isSpeechInitialized = false;
 
   @override
   void dispose() {
-    _speechToText.stop();
+    _speechToText?.stop();
     _textController.dispose();
     _scrollController.dispose();
     _focusNode.dispose();
@@ -72,7 +75,7 @@ class _LlmPlaygroundViewState extends State<_LlmPlaygroundView> {
     if (text.isEmpty && bloc.state.attachedFile == null) return;
 
     if (bloc.state.isListeningToVoice) {
-      _speechToText.stop();
+      _speechToText?.stop();
       bloc.add(const ToggleVoiceInputEvent(isListening: false));
     }
 
@@ -89,7 +92,9 @@ class _LlmPlaygroundViewState extends State<_LlmPlaygroundView> {
 
   Future<void> _pickAndAttachFile() async {
     try {
-      final customFile = await CustomFilePicker.pickSingleFile(noMaxSize: true);
+      await file_picker.loadLibrary();
+      final customFile =
+          await file_picker.CustomFilePicker.pickSingleFile(noMaxSize: true);
 
       if (customFile != null) {
         final fileName = customFile.name ?? '';
@@ -155,7 +160,7 @@ class _LlmPlaygroundViewState extends State<_LlmPlaygroundView> {
     final bloc = context.read<LlmPlaygroundBloc>();
     if (bloc.state.isListeningToVoice) {
       try {
-        await _speechToText.stop();
+        await _speechToText?.stop();
       } catch (_) {}
       bloc.add(const ToggleVoiceInputEvent(isListening: false));
       return;
@@ -164,10 +169,13 @@ class _LlmPlaygroundViewState extends State<_LlmPlaygroundView> {
     // 1. Request microphone permission on mobile/desktop platforms
     if (!kIsWeb) {
       try {
-        var micStatus = await Permission.microphone.status;
-        if (!micStatus.isGranted) {
-          micStatus = await Permission.microphone.request();
-          if (!micStatus.isGranted) {
+        await permission_service.loadLibrary();
+        var micGranted = await permission_service.PermissionService.isGranted(
+            permission_service.AppPermission.microphone);
+        if (!micGranted) {
+          micGranted = await permission_service.PermissionService.request(
+              permission_service.AppPermission.microphone);
+          if (!micGranted) {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -187,6 +195,8 @@ class _LlmPlaygroundViewState extends State<_LlmPlaygroundView> {
 
     // 2. Initialize and start listening
     try {
+      await stt.loadLibrary();
+      _speechToText ??= stt.SpeechToText();
       if (!_isSpeechInitialized) {
         _isSpeechInitialized = await _speechToText.initialize(
           onError: (err) {

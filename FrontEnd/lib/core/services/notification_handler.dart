@@ -4,15 +4,21 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_messaging/firebase_messaging.dart'
+    deferred as firebase_messaging
+    show FirebaseMessaging;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
+import 'package:http/http.dart' deferred as http show get;
+import 'package:path_provider/path_provider.dart'
+    deferred as path_provider
+    show getApplicationDocumentsDirectory;
 
 import 'package:dbnus/core/models/custom_notification_model.dart';
-import 'package:dbnus/core/services/redirect_engine.dart';
-import 'package:dbnus/core/services/value_handler.dart';
+import 'package:dbnus/core/services/redirect_engine.dart'
+    deferred as redirect_engine;
+import 'package:dbnus/core/services/value_handler.dart'
+    deferred as value_handler;
 
 AndroidNotificationChannel channel = const AndroidNotificationChannel(
     'dbnus_app', // id
@@ -130,18 +136,20 @@ class NotificationHandler {
   static void _configureSelectNotificationSubject() {
     selectNotificationStream.stream.listen((String? payload) async {
       if (payload != null && payload.isNotEmpty) {
-        RedirectEngine.redirectRoutes(
+        await redirect_engine.loadLibrary();
+        redirect_engine.RedirectEngine.redirectRoutes(
             redirectUrl: Uri.parse(payload), delayedSeconds: 3);
       }
     });
 
     flutterLocalNotificationsPlugin
         .getNotificationAppLaunchDetails()
-        .then((value) {
+        .then((value) async {
       var payload = value?.notificationResponse?.payload;
 
       if (payload != null && payload.isNotEmpty) {
-        RedirectEngine.redirectRoutes(
+        await redirect_engine.loadLibrary();
+        redirect_engine.RedirectEngine.redirectRoutes(
             redirectUrl: Uri.parse(payload), delayedSeconds: 4);
       }
     });
@@ -149,7 +157,8 @@ class NotificationHandler {
 
   static Future<void> requestPermissions() async {
     if (Platform.isIOS || Platform.isMacOS) {
-      await FirebaseMessaging.instance
+      await firebase_messaging.loadLibrary();
+      await firebase_messaging.FirebaseMessaging.instance
           .setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,
@@ -204,20 +213,23 @@ class NotificationHandler {
   static Future<int> _showUpdateNotificationIos(
       CustomNotificationModel notificationModel,
       {int? notificationId}) async {
+    await value_handler.loadLibrary();
     int tempNotificationId = notificationId ?? NotificationHandler.getId();
     bool isNotificationActive = (notificationId != null) &&
         (await NotificationHandler._isNotificationActive(notificationId));
     final String? bigPicturePath =
-        ValueHandler.isTextNotEmptyOrNull(notificationModel.imageUrl)
+        value_handler.ValueHandler.isTextNotEmptyOrNull(
+                notificationModel.imageUrl)
             ? await NotificationHandler._downloadAndSaveFile(
                 notificationModel.imageUrl!, 'bigPicture.jpg')
             : null;
 
     final DarwinNotificationDetails darwinNotificationDetailsImage =
         DarwinNotificationDetails(
-            subtitle: ValueHandler.isTextNotEmptyOrNull(
+            subtitle: value_handler.ValueHandler.isTextNotEmptyOrNull(
                     notificationModel.bigText)
-                ? ValueHandler.parseHtmlToText(notificationModel.message ?? "")
+                ? value_handler.ValueHandler.parseHtmlToText(
+                    notificationModel.message ?? "")
                 : null,
             attachments: bigPicturePath != null
                 ? <DarwinNotificationAttachment>[
@@ -225,11 +237,14 @@ class NotificationHandler {
                         hideThumbnail: false)
                   ]
                 : null,
-            sound: ValueHandler.isTextNotEmptyOrNull(notificationModel.sound)
+            sound: value_handler.ValueHandler.isTextNotEmptyOrNull(
+                    notificationModel.sound)
                 ? "${notificationModel.sound ?? ""}.aiff"
                 : null,
-            presentSound: !ValueHandler.isTextNotEmptyOrNull(notificationId) &&
-                ValueHandler.isTextNotEmptyOrNull(notificationModel.sound),
+            presentSound: !value_handler.ValueHandler.isTextNotEmptyOrNull(
+                    notificationId) &&
+                value_handler.ValueHandler.isTextNotEmptyOrNull(
+                    notificationModel.sound),
             presentAlert: !isNotificationActive,
             presentBadge: !isNotificationActive);
     final NotificationDetails notificationDetails = NotificationDetails(
@@ -239,7 +254,7 @@ class NotificationHandler {
     await flutterLocalNotificationsPlugin.show(
         id: tempNotificationId,
         title: notificationModel.title ?? "",
-        body: ValueHandler.parseHtmlToText(
+        body: value_handler.ValueHandler.parseHtmlToText(
             notificationModel.bigText ?? notificationModel.message ?? ""),
         notificationDetails: notificationDetails,
         payload: notificationModel.actionURL);
@@ -248,9 +263,11 @@ class NotificationHandler {
 
   static Future<String> _downloadAndSaveFile(
       String url, String fileName) async {
-    final Directory directory = await getApplicationDocumentsDirectory();
+    await Future.wait([path_provider.loadLibrary(), http.loadLibrary()]);
+    final Directory directory =
+        await path_provider.getApplicationDocumentsDirectory();
     final String filePath = '${directory.path}/$fileName';
-    final http.Response response =
+    final response =
         await http.get(Uri.parse(url)).timeout(const Duration(minutes: 5));
     final File file = File(filePath);
     await file.writeAsBytes(response.bodyBytes);
@@ -269,11 +286,13 @@ class NotificationHandler {
   static Future<int> _showUpdateNotificationAndroid(
       CustomNotificationModel notificationModel,
       {int? notificationId}) async {
+    await value_handler.loadLibrary();
     int tempNotificationId = notificationId ?? NotificationHandler.getId();
     bool isNotificationActive = (notificationId != null) &&
         (await NotificationHandler._isNotificationActive(notificationId));
     ByteArrayAndroidBitmap? bigPicture;
-    if (ValueHandler.isTextNotEmptyOrNull(notificationModel.imageUrl)) {
+    if (value_handler.ValueHandler.isTextNotEmptyOrNull(
+        notificationModel.imageUrl)) {
       Uint8List? byte = await NotificationHandler._getByteArrayFromUrl(
           notificationModel.imageUrl!);
       if (byte != null) {
@@ -289,15 +308,16 @@ class NotificationHandler {
         ? BigPictureStyleInformation(bigPicture,
             // largeIcon: largeIcon,
             contentTitle: notificationModel.title,
-            summaryText:
-                ValueHandler.isTextNotEmptyOrNull(notificationModel.bigText)
-                    ? notificationModel.bigText
-                    : notificationModel.message,
+            summaryText: value_handler.ValueHandler.isTextNotEmptyOrNull(
+                    notificationModel.bigText)
+                ? notificationModel.bigText
+                : notificationModel.message,
             htmlFormatContentTitle: true,
             htmlFormatSummaryText: true,
             htmlFormatContent: true,
             htmlFormatTitle: true)
-        : ValueHandler.isTextNotEmptyOrNull(notificationModel.bigText)
+        : value_handler.ValueHandler.isTextNotEmptyOrNull(
+                notificationModel.bigText)
             ? BigTextStyleInformation(notificationModel.bigText ?? "",
                 contentTitle: notificationModel.title,
                 summaryText: notificationModel.message,
@@ -309,7 +329,8 @@ class NotificationHandler {
             : null;
 
     AndroidNotificationChannel tempChannel = channel;
-    if (ValueHandler.isTextNotEmptyOrNull(notificationModel.sound)) {
+    if (value_handler.ValueHandler.isTextNotEmptyOrNull(
+        notificationModel.sound)) {
       AndroidNotificationChannel dynamicChannel = AndroidNotificationChannel(
         "${channel.id}_${notificationModel.sound}", // id
         channel.name, // name
@@ -332,8 +353,10 @@ class NotificationHandler {
             channelDescription: tempChannel.description,
             styleInformation: styleInformation,
             playSound: !isNotificationActive &&
-                ValueHandler.isTextNotEmptyOrNull(notificationModel.sound),
-            sound: ValueHandler.isTextNotEmptyOrNull(notificationModel.sound)
+                value_handler.ValueHandler.isTextNotEmptyOrNull(
+                    notificationModel.sound),
+            sound: value_handler.ValueHandler.isTextNotEmptyOrNull(
+                    notificationModel.sound)
                 ? RawResourceAndroidNotificationSound(notificationModel.sound!)
                 : null,
             importance: isNotificationActive ? Importance.low : Importance.high,
@@ -354,7 +377,8 @@ class NotificationHandler {
 
   static Future<Uint8List?> _getByteArrayFromUrl(String url) async {
     try {
-      final http.Response response =
+      await http.loadLibrary();
+      final response =
           await http.get(Uri.parse(url)).timeout(const Duration(minutes: 5));
       return response.bodyBytes;
     } catch (e, stacktrace) {

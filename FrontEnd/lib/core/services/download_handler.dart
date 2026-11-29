@@ -4,12 +4,14 @@ import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart' deferred as path_provider;
-import 'package:permission_handler/permission_handler.dart';
+import 'package:dbnus/core/services/permission_service.dart'
+    deferred as permission_service;
 
 import 'package:dbnus/core/config/app_config.dart' deferred as app_config;
 import 'package:dbnus/shared/extensions/logger_extension.dart';
 import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
-import 'package:dbnus/core/services/JsService/provider/js_provider.dart';
+import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
+    deferred as js_provider;
 import 'package:dbnus/core/services/open_service.dart' deferred as open_service;
 
 // import 'package:http/http.dart' as http;
@@ -30,7 +32,8 @@ class DownloadHandler {
             ? Uri.parse(downloadUrl)
                 .replace(queryParameters: urlQueryParameters)
             : Uri.parse(downloadUrl);
-        await JsProvider.download(
+        await js_provider.loadLibrary();
+        await js_provider.JsProvider.download(
             url: uri.toString(),
             filename: fileName ?? downloadUrl.split("/").last,
             headers: headers);
@@ -227,8 +230,13 @@ class DownloadHandler {
   }
 
   Future<void> _requestManageExternalStoragePermission() async {
-    if (await Permission.storage.isGranted) return;
-    final status = await Permission.storage.request();
+    await permission_service.loadLibrary();
+    if (await permission_service.PermissionService.isGranted(
+        permission_service.AppPermission.storage)) {
+      return;
+    }
+    final status = await permission_service.PermissionService.requestStatus(
+        permission_service.AppPermission.storage);
     if (status.isPermanentlyDenied) {
       await pop_up_items.loadLibrary();
       await pop_up_items.PopUpItems.cupertinoPopup(
@@ -236,7 +244,7 @@ class DownloadHandler {
         content: "For download file.",
         cancelBtnPresses: () {},
         okBtnPressed: () async {
-          await openAppSettings();
+          await permission_service.PermissionService.openSettings();
         },
       );
     }

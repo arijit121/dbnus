@@ -7,9 +7,11 @@ import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/buttons/custom_button.dart';
 import 'package:dbnus/shared/ui/atoms/inputs/custom_text_formfield.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
-import 'package:dbnus/navigation/custom_router/custom_route.dart';
+import 'package:dbnus/navigation/custom_router/custom_route.dart'
+    deferred as custom_route;
 import 'package:dbnus/navigation/router_name.dart';
-import 'package:dbnus/features/payment_gateway/data/models/web_view_payment_gateway_model.dart';
+import 'package:dbnus/features/payment_gateway/data/models/web_view_payment_gateway_model.dart'
+    deferred as web_view_payment_gateway_model;
 
 class PaymentSection extends StatefulWidget {
   const PaymentSection({
@@ -350,9 +352,14 @@ class _PaymentSectionState extends State<PaymentSection> {
             width: double.infinity,
             child: CustomGOEButton(
               onPressed: () async {
-                CustomRoute.pushNamed(
+                await Future.wait([
+                  custom_route.loadLibrary(),
+                  web_view_payment_gateway_model.loadLibrary(),
+                ]);
+                custom_route.CustomRoute.pushNamed(
                   name: RouteName.webViewPaymentGateway,
-                  arguments: WebViewPaymentGatewayModel(
+                  arguments: web_view_payment_gateway_model
+                      .WebViewPaymentGatewayModel(
                     paymentLink:
                         'https://res.retailershakti.com/rs_live/msiteflutter/msite/static/paytm_view.html?amount=${widget.amountController.text}&mid=${widget.midController.text}&orderId=${widget.orderIdController.text}&txnToken=${widget.txnTokenController.text}',
                     redirectLink:
