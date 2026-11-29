@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 
-import '../../../../shared/utils/app_utils.dart';
+import '../../../../shared/utils/grid_utils.dart';
 import '../../../../shared/utils/screen_utils.dart';
 import '../widgets/contact_card.dart';
 import '../widgets/courses_card.dart';
@@ -23,7 +23,7 @@ class BioData extends StatelessWidget {
     return Scaffold(
       backgroundColor: ColorConst.scaffoldBg,
       body: ResponsiveBuilder(builder: (context, size) {
-        final crossAxisCount = AppUtils.gridViewCount(
+        final crossAxisCount = GridUtils.gridViewCount(
             elementWidth: 340, crossAxisSpacing: 10, extra: 32);
         return CustomScrollView(
           slivers: [

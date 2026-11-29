@@ -1,6 +1,6 @@
 import 'package:dbnus/shared/utils/screen_utils.dart';
 
-class AppUtils {
+class GridUtils {
   static int gridViewCount(
       {required num elementWidth, num? extra, double crossAxisSpacing = 0}) {
     num valExtra = extra ?? 0;
@@ -17,7 +17,7 @@ class AppUtils {
       num? extra,
       double crossAxisSpacing = 0}) {
     num valExtra = extra ?? 0;
-    int valGridViewCount = AppUtils.gridViewCount(
+    int valGridViewCount = gridViewCount(
         elementWidth: elementWidth,
         extra: extra,
         crossAxisSpacing: crossAxisSpacing);

@@ -9,8 +9,6 @@ import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
-import '../../../../shared/ui/organisms/grids/custom_grid_view.dart';
-import '../../../../shared/utils/app_utils.dart';
 import 'card_shell.dart';
 import 'section_title.dart';
 
