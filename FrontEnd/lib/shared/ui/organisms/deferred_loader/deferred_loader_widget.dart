@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../constants/color_const.dart';
 import '../../../extensions/logger_extension.dart';
+import '../../atoms/indicators/custom_simmer_widget.dart';
 
 typedef LibraryLoader = Future<void> Function();
 typedef DeferredWidgetBuilder = Widget Function();
@@ -115,17 +116,64 @@ class _DeferredLoaderWidgetState extends State<DeferredLoaderWidget> {
             ),
           );
         }
-        return widget.placeholder ??
-            const Scaffold(
-              backgroundColor: ColorConst.scaffoldBg,
-              body: Center(
-                child: CircularProgressIndicator(
-                  color: ColorConst.baseHexColor,
-                  strokeWidth: 2.5,
-                ),
-              ),
-            );
+        return widget.placeholder ?? const _DeferredLoadingShimmer();
       },
+    );
+  }
+}
+
+class _DeferredLoadingShimmer extends StatelessWidget {
+  const _DeferredLoadingShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: ColorConst.scaffoldBg,
+      body: SafeArea(
+        child: CustomSimmerWidget(
+          child: SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _shimmerBox(width: 180, height: 24, radius: 8),
+                    _shimmerBox(width: 36, height: 36, radius: 18),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _shimmerBox(width: double.infinity, height: 160, radius: 16),
+                const SizedBox(height: 20),
+                _shimmerBox(width: 140, height: 18, radius: 6),
+                const SizedBox(height: 12),
+                _shimmerBox(width: double.infinity, height: 84, radius: 12),
+                const SizedBox(height: 12),
+                _shimmerBox(width: double.infinity, height: 84, radius: 12),
+                const SizedBox(height: 12),
+                _shimmerBox(width: 220, height: 16, radius: 6),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Widget _shimmerBox({
+    required double width,
+    required double height,
+    required double radius,
+  }) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: ColorConst.lineGrey,
+        borderRadius: BorderRadius.circular(radius),
+      ),
     );
   }
 }
