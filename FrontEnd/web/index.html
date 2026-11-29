@@ -6,7 +6,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-    <meta name="description" content="Dbnus - A feature-rich Flutter showcase app">
+    <meta name="description" content="Dbnus - A feature-rich Flutter web showcase featuring AI chat, e-commerce demos, interactive arcade games, and developer utilities.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://dbnus-df986.web.app/">
+
+    <!-- Open Graph & Twitter -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Dbnus — Flutter Web Showcase">
+    <meta property="og:description" content="Explore Dbnus: AI playground, e-commerce catalog, interactive games, and developer utilities built with Flutter Web.">
+    <meta property="og:url" content="https://dbnus-df986.web.app/">
+    <meta property="og:image" content="https://dbnus-df986.web.app/icons/icon-512.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Dbnus — Flutter Web Showcase">
+    <meta name="twitter:description" content="Explore Dbnus: AI playground, e-commerce catalog, interactive games, and developer utilities built with Flutter Web.">
+
     <meta name="mobile-web-app-capable" content="yes">
     <!-- iOS meta tags & icons -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,8 +34,19 @@
     <!-- Other meta tags -->
     <meta name="theme-color" content="#FF5733">
 
-    <title>Dbnus</title>
+    <title>Dbnus — Flutter Web Showcase</title>
     <link rel="manifest" href="manifest.json">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Dbnus",
+        "url": "https://dbnus-df986.web.app/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "description": "A feature-rich Flutter web showcase featuring AI chat, e-commerce demos, interactive arcade games, and developer utilities."
+    }
+    </script>
     <!-- Preconnect for Faster External Requests -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,20 +56,25 @@
     <link rel="preload" href="style/styles.css" as="style">
     <link rel="preload" href="design/dashboard-loader.html" as="fetch" crossorigin>
     <link rel="preload" href="flutter_bootstrap.js" as="script">
-    <link rel="preload" href="js/pwa_listener.js" as="script">
     <link rel="preload" href="js/route_listener.js" as="script">
     <link rel="preload" href="js/dynamic_js_loader.js" as="script">
     <link rel="stylesheet" href="style/styles.css" media="print"
         onload="this.onload=null;this.removeAttribute('media');">
 
-    <!-- Early PWA Capture -->
-    <script src="js/pwa_listener.js"></script>
+    <!-- Early PWA Capture (inlined to avoid render-blocking script request) -->
+    <script>
+        window.__pwa_deferred_prompt = null;
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__pwa_deferred_prompt = e;
+        });
+        window.addEventListener('appinstalled', function () {
+            localStorage.setItem('__pwa_installed_cached', 'true');
+        });
+    </script>
 </head>
 
 <body>
-    <script>
-        {{flutter_service_worker_version}}
-    </script>
     <div id="web-loader" style="position: fixed; inset: 0; background: #f8fafc; z-index: 9999;"></div>
     <div id="web-seo-content-loader" style="display: none;"></div>
     <div id="web-seo-content" style="display: none;"></div>

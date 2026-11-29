@@ -1,11 +1,11 @@
 {
-    "name": "dbns",
-    "short_name": "dbns",
+    "name": "Dbnus",
+    "short_name": "Dbnus",
     "start_url": "./?source=pwa",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F8FAFC",
+    "theme_color": "#FF5733",
+    "description": "Dbnus - A feature-rich Flutter web showcase featuring AI chat, e-commerce demos, interactive arcade games, and developer utilities.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "related_applications": [

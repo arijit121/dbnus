@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (path === "/" || path === "/index.html") {
             setData({ containerId: "web-loader", file: "design/dashboard-loader.html" });
-            // setData({ containerId: "web-seo-content", file: "design/dynamic-loader.html" });
+            setData({ containerId: "web-seo-content", file: "seo/dashboard.html" });
         }
         else if (path === "/bio-data") {
             setData({ containerId: "web-loader", file: "design/bio-data-loader.html" });
@@ -200,15 +200,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         else if (path === "/ludo-game") {
             setData({ containerId: "web-seo-content", file: "seo/ludo-game.html" });
-        }
-        else if (path === "/cyber-runner") {
-            setData({ containerId: "web-seo-content", file: "seo/cyber-runner.html" });
-        }
-        else if (path === "/space-flight-3d") {
-            setData({ containerId: "web-seo-content", file: "seo/space-flight-3d.html" });
-        }
-        else if (path === "/glb-model-game") {
-            setData({ containerId: "web-seo-content", file: "seo/glb-model-game.html" });
         }
         // else if (path.startsWith("/path-parameter/")) {
         //     let value = path.split("/").pop().replace(/-/g, " ");

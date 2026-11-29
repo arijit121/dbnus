@@ -1,0 +1,26 @@
+# Dbnus
+
+> Dbnus is a Flutter Web application showcasing UI engineering, an AI chat playground, e-commerce demos, developer portfolio information, and interactive browser games.
+
+## Primary Pages
+
+- [Home Dashboard](https://dbnus-df986.web.app/): Main showcase dashboard featuring highlights, media demos, and navigation to app modules.
+- [Developer Bio Data](https://dbnus-df986.web.app/bio-data): Portfolio and experience overview of Arijit Sarkar, Flutter Developer.
+- [Arcade Games Hub](https://dbnus-df986.web.app/games): Directory of interactive Flutter web mini-games.
+
+## Games
+
+- [Tic-Tac-Toe](https://dbnus-df986.web.app/tic-tac-toe)
+- [Color Match](https://dbnus-df986.web.app/color-match)
+- [Snake Game](https://dbnus-df986.web.app/snake-game)
+- [Reaction Time](https://dbnus-df986.web.app/reaction-time)
+- [Space Shooter](https://dbnus-df986.web.app/space-shooter)
+- [Brick Breaker](https://dbnus-df986.web.app/brick-breaker)
+- [Gravity Orbit](https://dbnus-df986.web.app/gravity-orbit)
+- [Ludo Game](https://dbnus-df986.web.app/ludo-game)
+
+## Machine-Readable Resources
+
+- [Sitemap](https://dbnus-df986.web.app/sitemap.xml)
+- [Robots Policy](https://dbnus-df986.web.app/robots.txt)
+- [Web App Manifest](https://dbnus-df986.web.app/manifest.json)
