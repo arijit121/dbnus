@@ -51,7 +51,7 @@ import 'package:dbnus/core/services/value_handler.dart'
     deferred as value_handler;
 import 'package:dbnus/shared/ui/molecules/error/error_route_widget.dart'
     deferred as error_route_widget;
-import 'package:dbnus/shared/ui/organisms/deffer_loader/deferred_loader_widget.dart';
+import 'package:dbnus/shared/ui/organisms/deferred_loader/deferred_loader_widget.dart';
 import 'package:dbnus/navigation/router_name.dart';
 
 class RouterManager {

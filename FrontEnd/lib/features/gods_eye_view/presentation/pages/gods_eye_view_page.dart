@@ -26,7 +26,7 @@ import 'package:dbnus/features/gods_eye_view/presentation/widgets/sensor_shader_
 import 'package:dbnus/features/gods_eye_view/presentation/widgets/tactical_hud_overlay.dart';
 import 'package:dbnus/features/gods_eye_view/presentation/widgets/voice_analyst_bar.dart'
     deferred as voice_analyst_bar;
-import 'package:dbnus/shared/ui/organisms/deffer_loader/deferred_loader_widget.dart';
+import 'package:dbnus/shared/ui/organisms/deferred_loader/deferred_loader_widget.dart';
 
 /// God's Eye View (GEV) Master Screen:
 /// Live open-source spatial intelligence simulator with photorealistic / tactical

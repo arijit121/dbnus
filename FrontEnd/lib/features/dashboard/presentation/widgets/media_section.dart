@@ -12,7 +12,7 @@ import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/shared/ui/organisms/carousels/carousel_slider.dart'
     deferred as carousel_slider;
-import 'package:dbnus/shared/ui/organisms/deffer_loader/deferred_loader_widget.dart';
+import 'package:dbnus/shared/ui/organisms/deferred_loader/deferred_loader_widget.dart';
 import 'package:dbnus/navigation/router_name.dart';
 
 import '../../../../shared/ui/organisms/video/youtube_inappwebview_player.dart'
