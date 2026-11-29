@@ -16,12 +16,12 @@ function addDelay(delay) {
  * Calculates a dynamic loading delay based on network conditions.
  *
  * Delay Range:
- *   1000ms (Fast)
- *   6000ms (Very Slow)
+ *   2000ms (Fast)
+ *   10000ms (Very Slow)
  */
 async function getConnectionDelay() {
-  const MIN_DELAY = 1000;
-  const MAX_DELAY = 6000;
+  const MIN_DELAY = 2000;
+  const MAX_DELAY = 10000;
 
   const clamp = (value) =>
     Math.min(Math.max(Math.round(value), MIN_DELAY), MAX_DELAY);
@@ -43,13 +43,13 @@ async function getConnectionDelay() {
     console.log(`RTT: ${rtt} ms`);
 
     // Slow speed contributes more delay
-    const speedDelay = (1 / downlink) * 2200;
+    const speedDelay = (1 / downlink) * 3600;
 
     // High latency contributes more delay
-    const latencyDelay = rtt * 2;
+    const latencyDelay = rtt * 3;
 
-    // Combine both (70% speed, 30% latency)
-    const delay = speedDelay * 0.75 + latencyDelay * 0.4;
+    // Combine both (speed and latency weighted)
+    const delay = speedDelay * 0.9 + latencyDelay * 0.6;
 
     const finalDelay = clamp(delay);
 
@@ -72,7 +72,7 @@ async function getConnectionDelay() {
 
     console.log(`Measured latency: ${latency.toFixed(0)} ms`);
 
-    const finalDelay = clamp(latency * 2);
+    const finalDelay = clamp(latency * 3);
 
     console.log(`Loading Delay: ${finalDelay} ms`);
 
@@ -80,7 +80,7 @@ async function getConnectionDelay() {
   } catch (e) {
     console.warn("Unable to measure network.", e);
 
-    return 3000;
+    return 5000;
   }
 }
 
