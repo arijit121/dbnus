@@ -16,11 +16,11 @@ function addDelay(delay) {
  * Calculates a dynamic loading delay based on network conditions.
  *
  * Delay Range:
- *   2000ms (Fast)
+ *   1000ms (Fast)
  *   10000ms (Very Slow)
  */
 async function getConnectionDelay() {
-  const MIN_DELAY = 2000;
+  const MIN_DELAY = 1000;
   const MAX_DELAY = 10000;
 
   const clamp = (value) =>
