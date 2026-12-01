@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:crypto/crypto.dart' deferred as crypto;
-import 'package:encrypt/encrypt.dart' deferred as encrypt;
+import 'package:crypto/crypto.dart' as crypto;
+import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:intl/intl.dart';
 
-import 'package:dbnus/core/config/app_config.dart' deferred as app_config;
+import 'package:dbnus/core/config/app_config.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
 
 class ValueHandler {
@@ -195,7 +195,6 @@ class ValueHandler {
     try {
       String encodedKey =
           base64Url.encode(utf8.encode(ValueHandler.skey)).substring(0, 32);
-      await encrypt.loadLibrary();
       final key = encrypt.Key.fromUtf8(encodedKey);
       final iv = encrypt.IV.fromUtf8(ValueHandler.skey.substring(0, 16));
       final encrypter = encrypt.Encrypter(encrypt.AES(key));
@@ -212,7 +211,6 @@ class ValueHandler {
     try {
       String encodedKey =
           base64Url.encode(utf8.encode(ValueHandler.skey)).substring(0, 32);
-      await encrypt.loadLibrary();
       final key = encrypt.Key.fromUtf8(encodedKey);
       final iv = encrypt.IV.fromUtf8(ValueHandler.skey.substring(0, 16));
       final encrypter = encrypt.Encrypter(encrypt.AES(key));
@@ -302,7 +300,6 @@ class ValueHandler {
       required String postXml,
       String? tag}) async {
     /*OLD API XML Call*/
-    await Future.wait([crypto.loadLibrary(), app_config.loadLibrary()]);
     AppLog.i(postXml, tag: "${tag ?? ""} PostXml");
     AppLog.i(accessToken, tag: "${tag ?? ""} AccessToken");
 
@@ -313,7 +310,7 @@ class ValueHandler {
     Map<String, String> postParams = {};
     postParams["content"] = base64Xml;
     postParams["accessKey"] =
-        ((await app_config.AppConfig().getDeviceId()) ?? "");
+        ((await AppConfig().getDeviceId()) ?? "");
     postParams["HTTP_SIGNATURE"] =
             '${crypto.Hmac(crypto.md5, utf8.encode(accessToken)).convert(utf8.encode("$postXml$randomHash"))}'
         // hmacDigest("$postXml$randomHash", accessToken, crypto.md5)
@@ -321,7 +318,7 @@ class ValueHandler {
     postParams["HTTP_RANDOM_HASH"] = randomHash.toString();
     /*to manage static access token 13-06-2018*/
     postParams["VersionCode"] =
-        await app_config.AppConfig().getAppVersionCode() ?? "";
+        await AppConfig().getAppVersionCode() ?? "";
 
     return postParams;
   }

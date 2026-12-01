@@ -2,8 +2,7 @@ import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/shared/ui/organisms/grids/custom_grid_view.dart';
-import 'package:dbnus/navigation/custom_router/custom_route.dart'
-    deferred as custom_route;
+import 'package:dbnus/navigation/custom_router/custom_route.dart';
 import 'package:dbnus/navigation/router_name.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -126,9 +125,8 @@ class GameCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () async {
-          await custom_route.loadLibrary();
-          custom_route.CustomRoute.navigateNamed(game.routeName);
+        onTap: () {
+          CustomRoute.navigateNamed(game.routeName);
         },
         child: Container(
           decoration: BoxDecoration(

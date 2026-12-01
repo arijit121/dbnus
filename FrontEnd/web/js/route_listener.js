@@ -148,6 +148,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         saveHistory();
 
+        const isFlutterLoaded = window.flutterLoaded === true;
         const loader = document.getElementById("web-loader");
         if (loader) {
             loader.style.display = "none";
@@ -167,11 +168,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (path === "/" || path === "/index.html") {
-            setData({ containerId: "web-loader", file: "design/dashboard-loader.html" });
+            if (!isFlutterLoaded && loader) {
+                setData({ containerId: "web-loader", file: "design/dashboard-loader.html" });
+            }
             setData({ containerId: "web-seo-content", file: "seo/dashboard.html" });
         }
         else if (path === "/bio-data") {
-            setData({ containerId: "web-loader", file: "design/bio-data-loader.html" });
+            if (!isFlutterLoaded && loader) {
+                setData({ containerId: "web-loader", file: "design/bio-data-loader.html" });
+            }
             setData({ containerId: "web-seo-content", file: "seo/bio-data.html" });
         }
         else if (path === "/games") {
@@ -219,7 +224,9 @@ document.addEventListener("DOMContentLoaded", function () {
         //                  });
         // }
         else {
-            setData({ containerId: "web-loader", file: "design/dynamic-loader.html" });
+            if (!isFlutterLoaded && loader) {
+                setData({ containerId: "web-loader", file: "design/dynamic-loader.html" });
+            }
             // setData({ containerId: "web-seo-content", file: "design/seo-content-dynamic.html" });
             // setStructuredData({});
         }

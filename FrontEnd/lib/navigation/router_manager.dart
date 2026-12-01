@@ -6,8 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:dbnus/core/models/route_model.dart';
 import 'package:dbnus/features/bio_data/presentation/pages/bio_data.dart'
     deferred as flutter_bio_data;
-import 'package:dbnus/features/landing/presentation/pages/landing.dart'
-    deferred as landing;
+import 'package:dbnus/features/landing/presentation/pages/landing.dart';
 import 'package:dbnus/features/dashboard/presentation/pages/dashboard.dart'
     deferred as dashboard;
 import 'package:dbnus/features/leader_board/presentation/pages/leader_board.dart'
@@ -47,8 +46,7 @@ import 'package:dbnus/features/open_street_map/presentation/pages/open_street_ma
 import 'package:dbnus/features/gods_eye_view/presentation/pages/gods_eye_view_page.dart'
     deferred as gods_eye_view;
 import 'package:dbnus/core/services/crash/ui/crash_ui.dart' deferred as crash;
-import 'package:dbnus/core/services/value_handler.dart'
-    deferred as value_handler;
+import 'package:dbnus/core/services/value_handler.dart';
 import 'package:dbnus/shared/ui/molecules/error/error_route_widget.dart'
     deferred as error_route_widget;
 import 'package:dbnus/shared/ui/organisms/deferred_loader/deferred_loader_widget.dart';
@@ -73,8 +71,7 @@ class RouterManager {
       GlobalKey<NavigatorState>();
 
   /// Add route to history
-  Future<void> _addRoute(GoRouterState route) async {
-    await value_handler.loadLibrary();
+  void _addRoute(GoRouterState route) {
     RouteModel data = RouteModel(
         name: route.name,
         path: route.path,
@@ -84,7 +81,7 @@ class RouterManager {
         extra: route.extra);
     // Avoid duplicates if the same route is pushed consecutively
     if ((routeHistory.isEmpty || routeHistory.last.uri != data.uri) &&
-        value_handler.ValueHandler.isTextNotEmptyOrNull(data.uri)) {
+        ValueHandler.isTextNotEmptyOrNull(data.uri)) {
       routeHistory.add(data);
 
       // Maintain max history size
@@ -153,13 +150,10 @@ class RouterManager {
         path: RouteName.massage,
         pageBuilder: (BuildContext context, GoRouterState state) {
           return _slideTransition(
-            DeferredLoaderWidget(
-              loader: landing.loadLibrary,
-              builder: () => landing.LandingUi(
-                key: const Key("-1"),
-                index: -1,
-                ui: const SizedBox.shrink(),
-              ),
+            const LandingUi(
+              key: Key("-1"),
+              index: -1,
+              ui: SizedBox.shrink(),
             ),
           );
         },
@@ -411,8 +405,8 @@ class RouterManager {
       loader: error_route_widget.loadLibrary,
       builder: () => error_route_widget.ErrorRouteWidget(),
     ),
-    redirect: (BuildContext context, GoRouterState state) async {
-      await getInstance._addRoute(state);
+    redirect: (BuildContext context, GoRouterState state) {
+      getInstance._addRoute(state);
       return null;
     },
   );

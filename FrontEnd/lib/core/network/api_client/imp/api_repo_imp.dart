@@ -3,10 +3,10 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart'
-    deferred as http
+    as http
     show MultipartFile, MultipartRequest, Request, get;
-import 'package:http_parser/http_parser.dart' deferred as http_parser;
-import 'package:mime/mime.dart' deferred as mime;
+import 'package:http_parser/http_parser.dart' as http_parser;
+import 'package:mime/mime.dart' as mime;
 
 import 'package:dbnus/shared/extensions/logger_extension.dart';
 import 'package:dbnus/core/services/value_handler.dart';
@@ -25,7 +25,6 @@ class ApiRepoImp extends ApiRepo {
     Duration? timeOut,
   }) async {
     try {
-      await http.loadLibrary();
       Map<String, String> stringQueryParameters = <String, String>{};
       queryParameters?.forEach((key, value) {
         if (value != null) {
@@ -69,7 +68,6 @@ class ApiRepoImp extends ApiRepo {
           requestFormData.fields.addAll(body.value?.fields ?? {});
         }
         if (body.value?.customMultipartFiles?.isNotEmpty == true) {
-          await Future.wait([http_parser.loadLibrary(), mime.loadLibrary()]);
           body.value?.customMultipartFiles?.forEach((element) async {
             if (kIsWeb) {
               Uint8List byte = element.bytes ?? Uint8List(0);
@@ -149,7 +147,6 @@ class ApiRepoImp extends ApiRepo {
     Duration? timeOut,
   }) async {
     try {
-      await http.loadLibrary();
       Map<String, String> stringQueryParameters = <String, String>{};
       queryParameters?.forEach((key, value) {
         if (value != null) {
@@ -196,7 +193,6 @@ class ApiRepoImp extends ApiRepo {
     Duration? timeOut,
   }) async {
     try {
-      await http.loadLibrary();
       Map<String, String> stringQueryParameters = <String, String>{};
       queryParameters?.forEach((key, value) {
         if (value != null) {
@@ -240,7 +236,6 @@ class ApiRepoImp extends ApiRepo {
           requestFormData.fields.addAll(body.value?.fields ?? {});
         }
         if (body.value?.customMultipartFiles?.isNotEmpty == true) {
-          await Future.wait([http_parser.loadLibrary(), mime.loadLibrary()]);
           body.value?.customMultipartFiles?.forEach((element) async {
             if (kIsWeb) {
               Uint8List byte = element.bytes ?? Uint8List(0);

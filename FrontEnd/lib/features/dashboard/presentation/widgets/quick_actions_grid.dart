@@ -5,24 +5,20 @@ import 'package:go_router/go_router.dart';
 import 'package:dbnus/shared/constants/assects_const.dart';
 
 import 'package:dbnus/navigation/router_name.dart';
-import 'package:dbnus/core/localization/utils/localization_utils.dart'
-    deferred as localization_utils;
+import 'package:dbnus/core/localization/utils/localization_utils.dart';
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
 import 'package:dbnus/core/services/file_picker.dart' deferred as file_picker;
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/core/config/app_config.dart' deferred as app_config;
-import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
-import 'package:dbnus/navigation/custom_router/custom_route.dart'
-    deferred as custom_route;
-import 'package:dbnus/core/network/models/razorpay_merchant_details.dart'
-    deferred as razorpay_merchant_details;
+import 'package:dbnus/core/config/app_config.dart';
+import 'package:dbnus/shared/utils/pop_up_items.dart';
+import 'package:dbnus/navigation/custom_router/custom_route.dart';
+import 'package:dbnus/core/network/models/razorpay_merchant_details.dart';
 import 'package:dbnus/shared/ui/organisms/grids/custom_grid_view.dart';
 
-import '../../../../core/services/JsService/provider/js_provider.dart'
-    deferred as js_provider;
+import '../../../../core/services/JsService/provider/js_provider.dart';
 
 class QuickActionsGrid extends StatelessWidget {
   const QuickActionsGrid({super.key});
@@ -35,12 +31,11 @@ class QuickActionsGrid extends StatelessWidget {
         label: "Change Language",
         subtitle: "Random locale",
         gradient: const [ColorConst.violate, ColorConst.sidebarSelected],
-        onTap: () async {
-          await localization_utils.loadLibrary();
-          localization_utils.LocalizationUtils.changeLanguage(
-              locale: localization_utils.LocalizationUtils.supportedLocales[
+        onTap: () {
+          LocalizationUtils.changeLanguage(
+              locale: LocalizationUtils.supportedLocales[
                   Random().nextInt(
-                      localization_utils.LocalizationUtils.supportedLocales.length)]);
+                      LocalizationUtils.supportedLocales.length)]);
         },
       ),
       _QuickAction(
@@ -84,10 +79,9 @@ class QuickActionsGrid extends StatelessWidget {
         subtitle: "Copy identifier",
         gradient: const [Color(0xFF8E44AD), Color(0xFF6C3483)],
         onTap: () async {
-          await Future.wait([app_config.loadLibrary(), pop_up_items.loadLibrary()]);
-          String? deviceId = await app_config.AppConfig().getDeviceId();
+          String? deviceId = await AppConfig().getDeviceId();
           AppLog.i(deviceId);
-          pop_up_items.PopUpItems.toastMessage(deviceId ?? "", Colors.green);
+          PopUpItems.toastMessage(deviceId ?? "", Colors.green);
         },
       ),
       _QuickAction(
@@ -96,10 +90,9 @@ class QuickActionsGrid extends StatelessWidget {
         subtitle: "CDN",
         gradient: const [Color(0xFF8E44AD), Color(0xFF6C3483)],
         onTap: () async {
-          await Future.wait([js_provider.loadLibrary(), pop_up_items.loadLibrary()]);
-          String? assetBase = await js_provider.JsProvider.getFlutterAssetBase();
+          String? assetBase = await JsProvider.getFlutterAssetBase();
           AppLog.i(assetBase);
-          pop_up_items.PopUpItems.toastMessage(assetBase ?? "", Colors.green);
+          PopUpItems.toastMessage(assetBase ?? "", Colors.green);
         },
       ),
       _QuickAction(
@@ -107,14 +100,10 @@ class QuickActionsGrid extends StatelessWidget {
         label: "Razorpay",
         subtitle: "Payment",
         gradient: const [ColorConst.lightBlue, ColorConst.violate],
-        onTap: () async {
-          await Future.wait([
-            custom_route.loadLibrary(),
-            razorpay_merchant_details.loadLibrary(),
-          ]);
-          custom_route.CustomRoute.pushNamed(
+        onTap: () {
+          CustomRoute.pushNamed(
               name: RouteName.rayzorPay,
-              arguments: razorpay_merchant_details.RazorpayMerchantDetails());
+              arguments: RazorpayMerchantDetails());
         },
       ),
       _QuickAction(
@@ -133,9 +122,8 @@ class QuickActionsGrid extends StatelessWidget {
         label: "LLM Playground",
         subtitle: "Interactive AI Studio",
         gradient: const [Color(0xFF3B82F6), Color(0xFF10B981)],
-        onTap: () async {
-          await custom_route.loadLibrary();
-          custom_route.CustomRoute.navigateNamed(RouteName.llmPlayground);
+        onTap: () {
+          CustomRoute.navigateNamed(RouteName.llmPlayground);
         },
       ),
     ];

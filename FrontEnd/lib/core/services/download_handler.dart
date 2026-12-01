@@ -3,16 +3,14 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart' deferred as path_provider;
-import 'package:dbnus/core/services/permission_service.dart'
-    deferred as permission_service;
+import 'package:path_provider/path_provider.dart' as path_provider;
+import 'package:dbnus/core/services/permission_service.dart';
 
-import 'package:dbnus/core/config/app_config.dart' deferred as app_config;
+import 'package:dbnus/core/config/app_config.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
-import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
-    deferred as js_provider;
-import 'package:dbnus/core/services/open_service.dart' deferred as open_service;
+import 'package:dbnus/shared/utils/pop_up_items.dart';
+import 'package:dbnus/core/services/JsService/provider/js_provider.dart';
+import 'package:dbnus/core/services/open_service.dart';
 
 // import 'package:http/http.dart' as http;
 // import 'package:universal_html/html.dart' deferred as html;
@@ -32,8 +30,7 @@ class DownloadHandler {
             ? Uri.parse(downloadUrl)
                 .replace(queryParameters: urlQueryParameters)
             : Uri.parse(downloadUrl);
-        await js_provider.loadLibrary();
-        await js_provider.JsProvider.download(
+        await JsProvider.download(
             url: uri.toString(),
             filename: fileName ?? downloadUrl.split("/").last,
             headers: headers);
@@ -60,8 +57,7 @@ class DownloadHandler {
               'Failed to download file. HTTP ${response.statusCode}');
         }*/
       } else {
-        await pop_up_items.loadLibrary();
-        pop_up_items.PopUpItems.toastMessage(
+        PopUpItems.toastMessage(
             "Downloading ...", Colors.blueAccent);
 
         if (inGroup == true) {
@@ -101,8 +97,7 @@ class DownloadHandler {
             case TaskStatus.complete:
               String filePath = await result.task.filePath();
               AppLog.i(filePath, tag: "FilePath");
-              await open_service.loadLibrary();
-              await open_service.OpenService.openFile(filePath);
+              await OpenService.openFile(filePath);
               AppLog.i('Success!');
 
             case TaskStatus.canceled:
@@ -122,7 +117,6 @@ class DownloadHandler {
   }
 
   Future<void> config() async {
-    await app_config.loadLibrary();
     await FileDownloader().configure(globalConfig: [
       (Config.requestTimeout, const Duration(seconds: 100)),
     ], androidConfig: [
@@ -137,8 +131,7 @@ class DownloadHandler {
               'Tapped notification $notificationType for taskId ${task.taskId}');
           String filePath = await task.filePath();
           AppLog.i(filePath, tag: "FilePath");
-          await open_service.loadLibrary();
-          await open_service.OpenService.openFile(filePath);
+          await OpenService.openFile(filePath);
         })
         .configureNotificationForGroup(FileDownloader.defaultGroup,
             // For the main download button
@@ -161,7 +154,7 @@ class DownloadHandler {
               const TaskNotification('Error', '{numFailed}/{numTotal} failed'),
           progressBar: false,
           groupNotificationId:
-              '${await app_config.AppConfig().getAppPackageName()}_background_download',
+              '${await AppConfig().getAppPackageName()}_background_download',
         )
         .configureNotification(
             running: TaskNotification('Downloading', 'file: {filename}'),
@@ -187,8 +180,7 @@ class DownloadHandler {
               AppLog.i('Task ${update.task.taskId} success!');
               String filePath = await update.task.filePath();
               AppLog.i(filePath, tag: "FilePath");
-              await open_service.loadLibrary();
-              await open_service.OpenService.openFile(filePath);
+              await OpenService.openFile(filePath);
             case TaskStatus.canceled:
               AppLog.i('Download was canceled');
 
@@ -206,7 +198,6 @@ class DownloadHandler {
 
   static Future<String> downloadPath() async {
     try {
-      await path_provider.loadLibrary();
       String directoryPath;
       if (Platform.isIOS) {
         directoryPath =
@@ -230,21 +221,19 @@ class DownloadHandler {
   }
 
   Future<void> _requestManageExternalStoragePermission() async {
-    await permission_service.loadLibrary();
-    if (await permission_service.PermissionService.isGranted(
-        permission_service.AppPermission.storage)) {
+    if (await PermissionService.isGranted(
+        AppPermission.storage)) {
       return;
     }
-    final status = await permission_service.PermissionService.requestStatus(
-        permission_service.AppPermission.storage);
+    final status = await PermissionService.requestStatus(
+        AppPermission.storage);
     if (status.isPermanentlyDenied) {
-      await pop_up_items.loadLibrary();
-      await pop_up_items.PopUpItems.cupertinoPopup(
+      await PopUpItems.cupertinoPopup(
         title: "File Permission Required",
         content: "For download file.",
         cancelBtnPresses: () {},
         okBtnPressed: () async {
-          await permission_service.PermissionService.openSettings();
+          await PermissionService.openSettings();
         },
       );
     }

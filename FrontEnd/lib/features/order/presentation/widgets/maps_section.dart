@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:dbnus/shared/constants/assects_const.dart';
 
 import 'package:dbnus/shared/constants/color_const.dart';
-import 'package:dbnus/core/services/open_service.dart' deferred as open_service;
+import 'package:dbnus/core/services/open_service.dart';
 import 'package:dbnus/core/services/google_geo_coding.dart';
 import 'package:dbnus/core/models/location_model.dart';
-import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
+import 'package:dbnus/shared/utils/pop_up_items.dart';
 import 'package:dbnus/shared/ui/atoms/indicators/loading_widget.dart';
 import 'package:dbnus/shared/ui/atoms/inputs/custom_text_formfield.dart';
 
@@ -64,9 +64,8 @@ class _MapsSectionState extends State<MapsSection> {
             title: "Open Kolkata in Maps",
             subtitle: "Search by address with directions",
             color: ColorConst.deepGreen,
-            onTap: () async {
-              await open_service.loadLibrary();
-              open_service.OpenService.openAddressInMap(
+            onTap: () {
+              OpenService.openAddressInMap(
                   address: 'Kolkata', direction: true);
             },
           ),
@@ -87,17 +86,15 @@ class _MapsSectionState extends State<MapsSection> {
             title: "Open Coordinates",
             subtitle: "Lat: $latVal, Lng: $lngVal",
             color: ColorConst.lightBlue,
-            onTap: () async {
+            onTap: () {
               final (latitude, longitude) = _parseCoordinates(_coordsController.text);
               if (latitude != null && longitude != null) {
-                await open_service.loadLibrary();
-                open_service.OpenService.openCoordinatesInMap(
+                OpenService.openCoordinatesInMap(
                   latitude: latitude,
                   longitude: longitude,
                 );
               } else {
-                await pop_up_items.loadLibrary();
-                pop_up_items.PopUpItems.toastMessage(
+                PopUpItems.toastMessage(
                   "Please enter coordinates in 'lat, lng' format",
                   ColorConst.red,
                 );

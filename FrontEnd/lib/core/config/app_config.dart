@@ -1,30 +1,25 @@
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart'
-    deferred as device_info_plus
+    as device_info_plus
     show DeviceInfoPlugin;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_udid/flutter_udid.dart' deferred as flutter_udid;
+import 'package:flutter_udid/flutter_udid.dart' as flutter_udid;
 import 'package:geolocator/geolocator.dart';
 import 'package:package_info_plus/package_info_plus.dart'
-    deferred as package_info_plus
+    as package_info_plus
     show PackageInfo;
-import 'package:uuid/uuid.dart' deferred as uuid;
+import 'package:uuid/uuid.dart' as uuid;
 
-import 'package:dbnus/core/network/connection/connection_status.dart'
-    deferred as connection_status;
+import 'package:dbnus/core/network/connection/connection_status.dart';
 
 // import 'package:dbnus/core/network/models/api_return_model.dart';
-import 'package:dbnus/core/network/connection/utils/connection_utils.dart'
-    deferred as connection_utils;
+import 'package:dbnus/core/network/connection/utils/connection_utils.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
-    deferred as js_provider;
-import 'package:dbnus/core/services/value_handler.dart'
-    deferred as value_handler;
-import 'package:dbnus/core/storage/local_preferences.dart'
-    deferred as local_preferences;
+import 'package:dbnus/core/services/JsService/provider/js_provider.dart';
+import 'package:dbnus/core/services/value_handler.dart';
+import 'package:dbnus/core/storage/local_preferences.dart';
 import 'package:dbnus/shared/utils/screen_utils.dart';
 
 import '../services/context_service.dart';
@@ -32,7 +27,6 @@ import '../services/context_service.dart';
 class AppConfig {
   Future<String?> getAppVersion() async {
     try {
-      await package_info_plus.loadLibrary();
       final packageInfo = await package_info_plus.PackageInfo.fromPlatform();
       return packageInfo.version;
     } catch (e, stacktrace) {
@@ -43,7 +37,6 @@ class AppConfig {
 
   Future<String?> getAppPackageName() async {
     try {
-      await package_info_plus.loadLibrary();
       final packageInfo = await package_info_plus.PackageInfo.fromPlatform();
       return packageInfo.packageName;
     } catch (e, stacktrace) {
@@ -54,7 +47,6 @@ class AppConfig {
 
   Future<String?> getAppVersionCode() async {
     try {
-      await package_info_plus.loadLibrary();
       final packageInfo = await package_info_plus.PackageInfo.fromPlatform();
       return packageInfo.buildNumber;
     } catch (e, stacktrace) {
@@ -65,26 +57,22 @@ class AppConfig {
 
   Future<String?> _getBrowserId() async {
     try {
-      await Future.wait(
-          [local_preferences.loadLibrary(), value_handler.loadLibrary()]);
-      String? browserId = await local_preferences.LocalPreferences()
-          .getString(key: local_preferences.LocalPreferences.browserId);
-      if (value_handler.ValueHandler.isTextNotEmptyOrNull(browserId)) {
+      String? browserId = await LocalPreferences()
+          .getString(key: LocalPreferences.browserId);
+      if (ValueHandler.isTextNotEmptyOrNull(browserId)) {
         return browserId;
       } else {
-        await Future.wait([uuid.loadLibrary(), js_provider.loadLibrary()]);
-        String? browserId = await js_provider.JsProvider.getDeviceId();
-        await local_preferences.LocalPreferences().setString(
-            key: local_preferences.LocalPreferences.browserId,
+        String? browserId = await JsProvider.getDeviceId();
+        await LocalPreferences().setString(
+            key: LocalPreferences.browserId,
             value: browserId ?? uuid.Uuid().v4());
         return browserId;
       }
     } catch (e, stacktrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stacktrace);
-      await uuid.loadLibrary();
       String id = uuid.Uuid().v4();
-      await local_preferences.LocalPreferences().setString(
-          key: local_preferences.LocalPreferences.browserId, value: id);
+      await LocalPreferences().setString(
+          key: LocalPreferences.browserId, value: id);
       return id;
     }
   }
@@ -99,7 +87,6 @@ class AppConfig {
         final osVersion = await getDeviceOsInfo();
         final deviceName = await getDeviceName();
 
-        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         String deviceManufacturer = '';
         String deviceModel = '';
@@ -136,8 +123,7 @@ class AppConfig {
             'model/$deviceModel '
             'screen/$deviceResolution/$devicePixelRatio';
       } else {
-        await js_provider.loadLibrary();
-        return js_provider.JsProvider.getUserAgent();
+        return JsProvider.getUserAgent();
       }
     } catch (e, stacktrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stacktrace);
@@ -149,8 +135,7 @@ class AppConfig {
     ///web, msite, android, ios
     try {
       if (kIsWeb) {
-        await js_provider.loadLibrary();
-        if (js_provider.JsProvider.isMobile()) {
+        if (JsProvider.isMobile()) {
           return "msite";
         } else {
           return "web";
@@ -182,7 +167,6 @@ class AppConfig {
       if (kIsWeb) {
         return await _getBrowserId();
       }
-      await flutter_udid.loadLibrary();
       String? deviceId;
 
       deviceId = await flutter_udid.FlutterUdid.udid;
@@ -196,17 +180,14 @@ class AppConfig {
   Future<String?> getDeviceName() async {
     try {
       if (kIsWeb) {
-        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final webInfo = await deviceInfo.webBrowserInfo;
         return '${webInfo.browserName.name} - ${webInfo.platform}';
       } else if (Platform.isAndroid) {
-        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final androidInfo = await deviceInfo.androidInfo;
         return androidInfo.model;
       } else {
-        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final iosInfo = await deviceInfo.iosInfo;
 
@@ -221,17 +202,14 @@ class AppConfig {
   Future<String?> getDeviceOsInfo() async {
     try {
       if (kIsWeb) {
-        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final webInfo = await deviceInfo.webBrowserInfo;
         return '${webInfo.platform} ${webInfo.userAgent}';
       } else if (Platform.isAndroid) {
-        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final androidInfo = await deviceInfo.androidInfo;
         return androidInfo.version.release;
       } else {
-        await device_info_plus.loadLibrary();
         final deviceInfo = device_info_plus.DeviceInfoPlugin();
         final iosInfo = await deviceInfo.iosInfo;
 
@@ -263,8 +241,7 @@ class AppConfig {
 
   Future<String?> getNetworkInfo() async {
     try {
-      await connection_status.loadLibrary();
-      final connectionStatus = connection_status.ConnectionStatus.getInstance;
+      final connectionStatus = ConnectionStatus.getInstance;
       String networkInfo = await connectionStatus.getNetworkInfo();
       return networkInfo;
     } catch (e, stacktrace) {
@@ -275,8 +252,7 @@ class AppConfig {
 
   Future<String?> getWifiIp() async {
     try {
-      await connection_utils.loadLibrary();
-      return await connection_utils.ConnectionUtils().getIp();
+      return await ConnectionUtils().getIp();
     } catch (e, stacktrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stacktrace);
       return null;
@@ -285,8 +261,7 @@ class AppConfig {
 
   Future<String?> getWifiIpV4() async {
     try {
-      await connection_utils.loadLibrary();
-      return await connection_utils.ConnectionUtils().getIpV4();
+      return await ConnectionUtils().getIpV4();
     } catch (e, stacktrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stacktrace);
       return null;
@@ -295,8 +270,7 @@ class AppConfig {
 
   Future<String?> getWifiIpV6() async {
     try {
-      await connection_utils.loadLibrary();
-      return await connection_utils.ConnectionUtils().getIpV6();
+      return await ConnectionUtils().getIpV6();
     } catch (e, stacktrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stacktrace);
       return null;

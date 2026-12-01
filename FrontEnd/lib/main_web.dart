@@ -1,9 +1,5 @@
-import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
-    deferred as js_provider;
-import 'package:firebase_core/firebase_core.dart'
-    deferred as firebase_core
-    show Firebase;
-import 'package:flutter/foundation.dart' deferred as foundation;
+import 'package:dbnus/core/services/JsService/provider/js_provider.dart';
+import 'package:firebase_core/firebase_core.dart' show Firebase;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
@@ -13,22 +9,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dbnus/shared/constants/theme_const.dart';
 import 'package:dbnus/core/network/connection/bloc/connection_bloc.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/firebase_options.dart' deferred as firebase_options;
+import 'package:dbnus/firebase_options.dart';
 import 'package:dbnus/navigation/router_manager.dart';
 import 'package:dbnus/core/localization/bloc/localization_bloc.dart';
 import 'package:dbnus/core/localization/app_localizations/app_localizations.dart';
 import 'package:dbnus/core/localization/utils/localization_utils.dart';
-import 'package:dbnus/core/services/crash/utils/crash_utils.dart'
-    deferred as crash_utils;
-import 'package:dbnus/core/services/firebase_service.dart'
-    deferred as firebase_service;
+import 'package:dbnus/core/services/crash/utils/crash_utils.dart';
+import 'package:dbnus/core/services/firebase_service.dart';
 import 'package:dbnus/core/storage/localCart/bloc/local_cart_bloc.dart';
 import 'package:dbnus/shared/utils/text_utils.dart';
 
 import 'navigation/url_strategy/url_strategy.dart' deferred as url_strategy;
 import 'package:flutter/rendering.dart';
-import 'core/services/crash/utils/crashlytics_error_classifier.dart'
-    deferred as crashlytics_error_classifier;
+import 'core/services/crash/utils/crashlytics_error_classifier.dart';
 
 Future<void> main() async {
   url_strategy.loadLibrary().then((_) {
@@ -41,18 +34,14 @@ Future<void> main() async {
   }
   SemanticsBinding.instance.ensureSemantics();
 
-  await Future.wait(
-      [firebase_core.loadLibrary(), firebase_options.loadLibrary()]);
-  await firebase_core.Firebase.initializeApp(
-      options: firebase_options.DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform);
 /*  firebase_performance.loadLibrary().then((_) async {
     await firebase_performance.FirebasePerformance.instance
         .setPerformanceCollectionEnabled(true);
   });*/
   runApp(const MyWebApp());
-  crash_utils.loadLibrary().then((_) async {
-    await crash_utils.CrashUtils.setValue(value: false);
-  });
+  CrashUtils.setValue(value: false);
 
   FlutterError.onError = (errorDetails) async {
     final exception = errorDetails.exception;
@@ -62,11 +51,9 @@ Future<void> main() async {
         tag: "FlutterError.onError");
 
     // Exception-level classification: recoverable operational errors → non-fatal.
-    await crashlytics_error_classifier.loadLibrary();
     final bool exceptionFatal = errorDetails.silent
         ? false
-        : crashlytics_error_classifier.CrashlyticsErrorClassifier.isFatal(
-            exception);
+        : CrashlyticsErrorClassifier.isFatal(exception);
     if (exceptionFatal) {
       AppLog.e(
         "${errorDetails.exception}",
@@ -74,8 +61,7 @@ Future<void> main() async {
         error: errorDetails.exception,
         stackTrace: errorDetails.stack,
       );
-      await crash_utils.loadLibrary();
-      crash_utils.CrashUtils.navigateToCrashPage({
+      await CrashUtils.navigateToCrashPage({
         "error": "${errorDetails.exception}",
         "stack": "${errorDetails.stack}",
       });
@@ -89,12 +75,10 @@ Future<void> main() async {
     }
   };
 
-  foundation.loadLibrary().then((_) {
-    foundation.PlatformDispatcher.instance.onError = (error, stack) {
-      AppLog.e("$error", error: error, stackTrace: stack, tag: "Error");
-      return true;
-    };
-  });
+  PlatformDispatcher.instance.onError = (error, stack) {
+    AppLog.e("$error", error: error, stackTrace: stack, tag: "Error");
+    return true;
+  };
 }
 
 class MyWebApp extends StatefulWidget {
@@ -108,18 +92,14 @@ class _MyWebAppState extends State<MyWebApp> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
-      await firebase_service.loadLibrary();
       await Future.wait([
-        firebase_service.FirebaseService.setAnalyticsCollectionEnabled(),
-        firebase_service.FirebaseService.generateToken()
+        FirebaseService.setAnalyticsCollectionEnabled(),
+        FirebaseService.generateToken()
       ]);
-      await js_provider.loadLibrary();
-      // foundation.loadLibrary().then((_) async {
-      //   if (foundation.kReleaseMode) {
-      //     await js_provider.JsProvider.installPWA();
-      //   }
-      // });
-      await js_provider.JsProvider.loadJs(jsPath: "assets/js/storage-utils.js");
+      // if (kReleaseMode) {
+      //   await JsProvider.installPWA();
+      // }
+      await JsProvider.loadJs(jsPath: "assets/js/storage-utils.js");
     });
     super.initState();
   }

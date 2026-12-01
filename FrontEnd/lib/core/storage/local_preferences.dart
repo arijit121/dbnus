@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart'
-    deferred as shared_preferences;
+    as shared_preferences;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'
-    deferred as secure_storage;
+    as secure_storage;
 import 'package:dbnus/shared/extensions/logger_extension.dart';
 
 import '../services/value_handler.dart';
@@ -29,11 +29,9 @@ class LocalPreferences {
       bool isSecureStorage = false}) async {
     try {
       if (isSecureStorage) {
-        await secure_storage.loadLibrary();
         final secureStorage = secure_storage.FlutterSecureStorage();
         await secureStorage.write(key: key, value: value.toString());
       } else {
-        await shared_preferences.loadLibrary();
         final prefs = await shared_preferences.SharedPreferences.getInstance();
         await prefs.setBool(key, value);
       }
@@ -46,12 +44,10 @@ class LocalPreferences {
       {required String key, bool isSecureStorage = false}) async {
     try {
       if (isSecureStorage) {
-        await secure_storage.loadLibrary();
         final secureStorage = secure_storage.FlutterSecureStorage();
         final val = await secureStorage.read(key: key);
         return ValueHandler.boolify(val);
       } else {
-        await shared_preferences.loadLibrary();
         final prefs = await shared_preferences.SharedPreferences.getInstance();
         return prefs.getBool(key);
       }
@@ -67,11 +63,9 @@ class LocalPreferences {
       bool isSecureStorage = false}) async {
     try {
       if (isSecureStorage) {
-        await secure_storage.loadLibrary();
         final secureStorage = secure_storage.FlutterSecureStorage();
         await secureStorage.write(key: key, value: value);
       } else {
-        await shared_preferences.loadLibrary();
         final prefs = await shared_preferences.SharedPreferences.getInstance();
         await prefs.setString(key, value);
       }
@@ -84,11 +78,9 @@ class LocalPreferences {
       {required String key, bool isSecureStorage = false}) async {
     try {
       if (isSecureStorage) {
-        await secure_storage.loadLibrary();
         final secureStorage = secure_storage.FlutterSecureStorage();
         return await secureStorage.read(key: key);
       } else {
-        await shared_preferences.loadLibrary();
         final prefs = await shared_preferences.SharedPreferences.getInstance();
         return prefs.getString(key);
       }
@@ -102,12 +94,10 @@ class LocalPreferences {
       {required String key, bool isSecureStorage = false}) async {
     try {
       if (isSecureStorage) {
-        await secure_storage.loadLibrary();
         final secureStorage = secure_storage.FlutterSecureStorage();
         await secureStorage.delete(key: key);
         return true;
       } else {
-        await shared_preferences.loadLibrary();
         final prefs = await shared_preferences.SharedPreferences.getInstance();
         return await prefs.remove(key);
       }

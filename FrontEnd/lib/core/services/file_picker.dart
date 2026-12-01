@@ -1,17 +1,17 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:camera/camera.dart' deferred as camera;
+import 'package:camera/camera.dart' as camera;
 import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
-import 'package:file_picker/file_picker.dart' deferred as file_picker;
+import 'package:file_picker/file_picker.dart' as file_picker;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart'
-    deferred as flutter_image_compress;
-import 'package:image_picker/image_picker.dart' deferred as image_picker;
-import 'package:path_provider/path_provider.dart' deferred as path_provider;
+    as flutter_image_compress;
+import 'package:image_picker/image_picker.dart' as image_picker;
+import 'package:path_provider/path_provider.dart' as path_provider;
 import 'package:dbnus/core/services/permission_service.dart'
-    deferred as permission_service;
+    as permission_service;
 
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/core/models/custom_file.dart';
@@ -23,7 +23,7 @@ import 'package:dbnus/shared/utils/screen_utils.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/shared/ui/atoms/indicators/loading_widget.dart';
 import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
-    deferred as js_provider;
+    as js_provider;
 
 import '../../shared/constants/assects_const.dart';
 
@@ -34,7 +34,6 @@ class CustomFilePicker {
       {List<String>? allowedExtensions, bool? noMaxSize}) async {
     try {
       if (!kIsWeb && Platform.isIOS) {
-        await permission_service.loadLibrary();
         final isGranted = await _fileManagerPermission(
             permission: permission_service.AppPermission.storage,
             name: 'File');
@@ -42,7 +41,6 @@ class CustomFilePicker {
           return null;
         }
       }
-      await file_picker.loadLibrary();
 
       List<String> allowedExtensionsFinal =
           allowedExtensions ?? ['jpeg', 'jpg', 'pdf'];
@@ -124,7 +122,6 @@ class CustomFilePicker {
       {List<String>? allowedExtensions}) async {
     try {
       if (!kIsWeb && Platform.isIOS) {
-        await permission_service.loadLibrary();
         final isGranted = await _fileManagerPermission(
             permission: permission_service.AppPermission.storage,
             name: 'File');
@@ -132,7 +129,6 @@ class CustomFilePicker {
           return null;
         }
       }
-      await file_picker.loadLibrary();
       final result = await file_picker.FilePicker.pickFiles(
           type: file_picker.FileType.custom,
           allowedExtensions: allowedExtensions ?? ['jpeg', 'jpg', 'pdf'],
@@ -161,13 +157,11 @@ class CustomFilePicker {
 
   static Future<CustomFile?> cameraPicker() async {
     try {
-      await permission_service.loadLibrary();
       final isGranted = await _fileManagerPermission(
           permission: permission_service.AppPermission.camera, name: 'Camera');
       if (!isGranted) {
         return null;
       }
-      await image_picker.loadLibrary();
       final picker = image_picker.ImagePicker();
       final image =
           await picker.pickImage(source: image_picker.ImageSource.camera);
@@ -218,7 +212,6 @@ class CustomFilePicker {
   static Future<CustomFile?> galleryPicker() async {
     try {
       if (!kIsWeb && Platform.isIOS) {
-        await permission_service.loadLibrary();
         final isGranted = await _fileManagerPermission(
             permission: permission_service.AppPermission.photos,
             name: 'Gallery');
@@ -226,7 +219,6 @@ class CustomFilePicker {
           return null;
         }
       }
-      await image_picker.loadLibrary();
       final picker = image_picker.ImagePicker();
       final image =
           await picker.pickImage(source: image_picker.ImageSource.gallery);
@@ -279,7 +271,6 @@ class CustomFilePicker {
     int tag = 3;
     try {
       FocusManager.instance.primaryFocus?.unfocus();
-      await camera.loadLibrary();
       List cameraDescription = [];
       if (noCamera != true) {
         try {
@@ -418,12 +409,6 @@ class CustomFilePicker {
     showLoading();
     CustomFile? customFile;
     try {
-      await Future.wait([
-        js_provider.loadLibrary(),
-        flutter_image_compress.loadLibrary(),
-        path_provider.loadLibrary(),
-      ]);
-
       await js_provider.JsProvider.loadJs(
           jsPath: "https://cdn.jsdelivr.net/npm/pica@9.0.1/dist/pica.min.js");
       file.bytes ??= await File(file.path!).readAsBytes();
@@ -480,7 +465,6 @@ class CustomFilePicker {
 
   static Future<bool> _fileManagerPermission(
       {required dynamic permission, required String name}) async {
-    await permission_service.loadLibrary();
     final permissionStatus =
         await permission_service.PermissionService.requestStatus(permission);
     if (!permissionStatus.isGranted) {

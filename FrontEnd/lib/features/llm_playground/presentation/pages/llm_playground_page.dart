@@ -7,8 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:speech_to_text/speech_to_text.dart'
     deferred as stt
     show ListenMode, SpeechListenOptions, SpeechToText;
-import 'package:dbnus/core/services/permission_service.dart'
-    deferred as permission_service;
+import 'package:dbnus/core/services/permission_service.dart';
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
@@ -169,12 +168,11 @@ class _LlmPlaygroundViewState extends State<_LlmPlaygroundView> {
     // 1. Request microphone permission on mobile/desktop platforms
     if (!kIsWeb) {
       try {
-        await permission_service.loadLibrary();
-        var micGranted = await permission_service.PermissionService.isGranted(
-            permission_service.AppPermission.microphone);
+        var micGranted = await PermissionService.isGranted(
+            AppPermission.microphone);
         if (!micGranted) {
-          micGranted = await permission_service.PermissionService.request(
-              permission_service.AppPermission.microphone);
+          micGranted = await PermissionService.request(
+              AppPermission.microphone);
           if (!micGranted) {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(

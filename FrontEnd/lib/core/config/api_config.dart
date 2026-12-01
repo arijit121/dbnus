@@ -1,7 +1,7 @@
 import 'package:dbnus/core/models/app_type_version_param.dart';
 import 'package:dbnus/core/network/models/headers.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/core/config/app_config.dart' deferred as app_config;
+import 'package:dbnus/core/config/app_config.dart';
 
 class ApiConfig {
   static Future<Map<String, String>> getHeaders({
@@ -12,13 +12,11 @@ class ApiConfig {
     bool? withoutOldHeader,
   }) async {
     try {
-      await app_config.loadLibrary();
-
       if (onlyContentType == true) {
         return Headers(contentType: contentType?.value).toJson();
       }
 
-      final appConfig = app_config.AppConfig();
+      final appConfig = AppConfig();
 
       // Get all necessary app and device information
 
@@ -74,10 +72,9 @@ class ApiConfig {
     // bool? warehouseID,
     // bool? isLab,
   }) async {
-    await app_config.loadLibrary();
     final results = await Future.wait([
-      app_config.AppConfig().getAppType(),
-      app_config.AppConfig().getAppVersion(),
+      AppConfig().getAppType(),
+      AppConfig().getAppVersion(),
     ]);
     final appType = results[0];
     final appVersion = results[1];

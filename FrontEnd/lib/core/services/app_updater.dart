@@ -4,13 +4,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_update/in_app_update.dart'
-    deferred as in_app_update
+    as in_app_update
     show AppUpdateResult, InAppUpdate, UpdateAvailability;
 import 'package:new_version_plus/new_version_plus.dart'
-    deferred as new_version_plus
+    as new_version_plus
     show NewVersionPlus;
 import 'package:package_info_plus/package_info_plus.dart'
-    deferred as package_info_plus
+    as package_info_plus
     show PackageInfo;
 
 import 'package:dbnus/shared/constants/color_const.dart';
@@ -19,7 +19,7 @@ import 'package:dbnus/shared/utils/text_utils.dart';
 import 'package:dbnus/shared/ui/atoms/buttons/custom_button.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/core/services/context_service.dart';
-import 'package:dbnus/core/services/open_service.dart' deferred as open_service;
+import 'package:dbnus/core/services/open_service.dart' as open_service;
 
 class AppUpdater {
   static Future<void> startUpdate({bool? isForceUpdate}) async {
@@ -62,10 +62,6 @@ class AppUpdater {
   }
 
   static Future<void> _checkAndUpdateIos({bool? isForceUpdate}) async {
-    await Future.wait([
-      package_info_plus.loadLibrary(),
-      new_version_plus.loadLibrary(),
-    ]);
     final packageInfo = await package_info_plus.PackageInfo.fromPlatform();
     final newVersion = new_version_plus.NewVersionPlus(
         iOSId: packageInfo.packageName, iOSAppStoreCountry: "us");
@@ -123,7 +119,6 @@ class AppUpdater {
           ),
         );
         if (result == "Y") {
-          await open_service.loadLibrary();
           open_service.OpenService.openUrl(
               uri: Uri.parse(appStoreListingURL ?? ""));
         } else if (isForceUpdate == true) {
@@ -134,7 +129,6 @@ class AppUpdater {
   }
 
   static Future<void> _checkForFlexibleUpdateAndUpdate() async {
-    await in_app_update.loadLibrary();
     in_app_update.InAppUpdate.checkForUpdate().then((info) {
       if (info.updateAvailability ==
           in_app_update.UpdateAvailability.updateAvailable) {
@@ -156,7 +150,6 @@ class AppUpdater {
   }
 
   static Future<void> _checkForImmediateUpdateAndUpdate() async {
-    await in_app_update.loadLibrary();
     in_app_update.InAppUpdate.checkForUpdate().then((info) {
       if (info.updateAvailability ==
           in_app_update.UpdateAvailability.updateAvailable) {

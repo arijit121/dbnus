@@ -1,15 +1,14 @@
 import 'dart:convert';
 
-import 'package:dbnus/core/services/value_handler.dart'
-    deferred as value_handler;
-import 'package:uuid/uuid.dart' deferred as uuid show Uuid;
+import 'package:dbnus/core/services/value_handler.dart' as value_handler;
+import 'package:uuid/uuid.dart' as uuid show Uuid;
 
 import '../../shared/extensions/logger_extension.dart';
 import '../models/location_model.dart';
-import '../network/api_client/imp/api_repo_imp.dart' deferred as api_repo_imp;
-import '../network/api_client/repo/api_repo.dart' deferred as api_repo;
+import '../network/api_client/imp/api_repo_imp.dart' as api_repo_imp;
+import '../network/api_client/repo/api_repo.dart' as api_repo;
 import '../network/models/api_return_model.dart';
-import '../storage/local_preferences.dart' deferred as local_preferences;
+import '../storage/local_preferences.dart' as local_preferences;
 
 class GoogleGeoCoding {
   final String _key = "AIzaSyDz0x8H1ijyGAbQEtsznK3glcrUEEtNA4M";
@@ -106,11 +105,6 @@ class GoogleGeoCoding {
   Future<List<LocationModel>?> searchNearby(
       {required double latitude, required double longitude}) async {
     try {
-      await Future.wait([
-        api_repo.loadLibrary(),
-        api_repo_imp.loadLibrary(),
-        value_handler.loadLibrary(),
-      ]);
       ApiReturnModel? response = await api_repo.ApiEngine.instance.callApi(
         tag: "SearchNearby",
         uri: "$_placesApi:searchNearby",
@@ -198,11 +192,6 @@ class GoogleGeoCoding {
   Future<List<LocationModel>?> reverseGeocoding(
       {required double latitude, required double longitude}) async {
     try {
-      await Future.wait([
-        api_repo.loadLibrary(),
-        api_repo_imp.loadLibrary(),
-        value_handler.loadLibrary(),
-      ]);
       ApiReturnModel? v = await api_repo.ApiEngine.instance.callApi(
           tag: "ReverseGeocoding",
           uri: _geocodeApi,
@@ -291,7 +280,6 @@ class GoogleGeoCoding {
 
   Future<LocationModel?> reverseGeocodingV2(
       {required double latitude, required double longitude}) async {
-    await value_handler.loadLibrary();
     List<LocationModel>? results =
         await searchNearby(latitude: latitude, longitude: longitude);
     if (!(results?.isNotEmpty == true)) {
@@ -324,7 +312,6 @@ class GoogleGeoCoding {
 
   Future<LocationModel?> geocoding({required String address}) async {
     try {
-      await Future.wait([api_repo.loadLibrary(), api_repo_imp.loadLibrary()]);
       ApiReturnModel? v = await api_repo.ApiEngine.instance.callApi(
           tag: "Geocoding",
           uri: _geocodeApi,
@@ -416,7 +403,6 @@ class GoogleGeoCoding {
   Future<List<LocationModel>?> placeAutocomplete(
       {required String input}) async {
     try {
-      await Future.wait([api_repo.loadLibrary(), api_repo_imp.loadLibrary()]);
       String sessionToken = await _getSessionToken();
 
       ApiReturnModel? response = await api_repo.ApiEngine.instance.callApi(
@@ -470,11 +456,6 @@ class GoogleGeoCoding {
 
   Future<LocationModel?> placeDetails({required String placeId}) async {
     try {
-      await Future.wait([
-        api_repo.loadLibrary(),
-        api_repo_imp.loadLibrary(),
-        value_handler.loadLibrary(),
-      ]);
       String sessionToken = await _getSessionToken();
 
       ApiReturnModel? response = await api_repo.ApiEngine.instance.callApi(
@@ -613,11 +594,6 @@ class GoogleGeoCoding {
   }
 
   Future<String> _getSessionToken() async {
-    await Future.wait([
-      local_preferences.loadLibrary(),
-      value_handler.loadLibrary(),
-      uuid.loadLibrary(),
-    ]);
     String? sessionToken = await local_preferences.LocalPreferences()
         .getString(
             key: local_preferences.LocalPreferences.googleGeoCodingSessionToken);

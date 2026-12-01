@@ -1,14 +1,11 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:app_links/app_links.dart' deferred as app_links show AppLinks;
+import 'package:app_links/app_links.dart' show AppLinks;
 import 'package:back_button_interceptor/back_button_interceptor.dart';
-import 'package:dbnus/firebase_options.dart' deferred as firebase_options;
-import 'package:firebase_core/firebase_core.dart'
-    deferred as firebase_core
-    show Firebase;
+import 'package:dbnus/firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart' show Firebase;
 import 'package:firebase_crashlytics/firebase_crashlytics.dart'
-    deferred as firebase_crashlytics
     show FirebaseCrashlytics;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -26,33 +23,22 @@ import 'package:dbnus/navigation/router_name.dart';
 import 'package:dbnus/core/localization/bloc/localization_bloc.dart';
 import 'package:dbnus/core/localization/app_localizations/app_localizations.dart';
 import 'package:dbnus/core/localization/utils/localization_utils.dart';
-import 'package:dbnus/core/services/app_updater.dart' deferred as app_updater;
-import 'package:dbnus/core/services/crash/utils/crash_utils.dart'
-    deferred as crash_utils;
-import 'package:dbnus/core/services/download_handler.dart'
-    deferred as download_handler;
-import 'package:dbnus/core/services/firebase_service.dart'
-    deferred as firebase_service;
-import 'package:dbnus/core/services/notification_handler.dart'
-    deferred as notification_handler;
-import 'package:dbnus/core/services/redirect_engine.dart'
-    deferred as redirect_engine;
+import 'package:dbnus/core/services/app_updater.dart';
+import 'package:dbnus/core/services/crash/utils/crash_utils.dart';
+import 'package:dbnus/core/services/download_handler.dart';
+import 'package:dbnus/core/services/firebase_service.dart';
+import 'package:dbnus/core/services/notification_handler.dart';
+import 'package:dbnus/core/services/redirect_engine.dart';
 import 'package:dbnus/core/storage/localCart/bloc/local_cart_bloc.dart';
-import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
+import 'package:dbnus/shared/utils/pop_up_items.dart';
 import 'package:dbnus/shared/utils/text_utils.dart';
-import 'core/services/crash/utils/crashlytics_error_classifier.dart'
-    deferred as crashlytics_error_classifier;
+import 'core/services/crash/utils/crashlytics_error_classifier.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Future.wait([
-    firebase_core.loadLibrary(),
-    firebase_options.loadLibrary(),
-    firebase_service.loadLibrary(),
-  ]);
-  await firebase_core.Firebase.initializeApp(
-      options: firebase_options.DefaultFirebaseOptions.currentPlatform);
-  firebase_service.FirebaseService.showNotification(message);
+  await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseService.showNotification(message);
   AppLog.i("On Background Message Id : ${message.messageId}");
 }
 
@@ -62,34 +48,25 @@ Future<void> main() async {
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
-  await Future.wait([
-    firebase_core.loadLibrary(),
-    firebase_options.loadLibrary(),
-    firebase_service.loadLibrary(),
-    notification_handler.loadLibrary(),
-    download_handler.loadLibrary(),
-  ]);
-  await firebase_core.Firebase.initializeApp(
-      options: firebase_options.DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform);
   // await FirebasePerformance.instance.setPerformanceCollectionEnabled(true);
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   // FirebaseMessaging.instance.setAutoInitEnabled(false);
   FirebaseMessaging.onMessageOpenedApp.listen((event) async {
     if (event.data.containsKey("ActionURL")) {
-      await redirect_engine.loadLibrary();
-      redirect_engine.RedirectEngine.redirectRoutes(
+      RedirectEngine.redirectRoutes(
         redirectUrl: Uri.parse(event.data["ActionURL"]),
         delayedSeconds: 4,
       );
     }
   });
-  await firebase_service.FirebaseService.getInitialMessage();
-  await notification_handler.NotificationHandler.initiateNotification();
-  await download_handler.DownloadHandler().config();
+  await FirebaseService.getInitialMessage();
+  await NotificationHandler.initiateNotification();
+  await DownloadHandler().config();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(const MyApp());
-  await crash_utils.loadLibrary();
-  crash_utils.CrashUtils.setValue(value: false);
+  CrashUtils.setValue(value: false);
   FlutterError.onError = (errorDetails) async {
     final exception = errorDetails.exception;
     final library = errorDetails.library;
@@ -98,11 +75,9 @@ Future<void> main() async {
         tag: "FlutterError.onError");
 
     // Exception-level classification: recoverable operational errors → non-fatal.
-    await crashlytics_error_classifier.loadLibrary();
     final bool exceptionFatal = errorDetails.silent
         ? false
-        : crashlytics_error_classifier.CrashlyticsErrorClassifier.isFatal(
-            exception);
+        : CrashlyticsErrorClassifier.isFatal(exception);
     if (exceptionFatal) {
       AppLog.e(
         "${errorDetails.exception}",
@@ -111,12 +86,9 @@ Future<void> main() async {
         stackTrace: errorDetails.stack,
       );
       if (!kDebugMode) {
-        await firebase_crashlytics.loadLibrary();
-        firebase_crashlytics.FirebaseCrashlytics.instance
-            .recordFlutterFatalError(errorDetails);
+        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
       }
-      await crash_utils.loadLibrary();
-      crash_utils.CrashUtils.navigateToCrashPage({
+      CrashUtils.navigateToCrashPage({
         "error": "${errorDetails.exception}",
         "stack": "${errorDetails.stack}",
       });
@@ -128,19 +100,14 @@ Future<void> main() async {
         stackTrace: errorDetails.stack,
       );
       if (!kDebugMode) {
-        await firebase_crashlytics.loadLibrary();
-        firebase_crashlytics.FirebaseCrashlytics.instance
-            .recordFlutterError(errorDetails);
+        FirebaseCrashlytics.instance.recordFlutterError(errorDetails);
       }
     }
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
     if (!kDebugMode) {
-      firebase_crashlytics.loadLibrary().then((_) {
-        firebase_crashlytics.FirebaseCrashlytics.instance
-            .recordError(error, stack);
-      });
+      FirebaseCrashlytics.instance.recordError(error, stack);
     }
     AppLog.e("$error", error: error, stackTrace: stack, tag: "Error");
     return true;
@@ -163,17 +130,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       SystemChrome.setSystemUIOverlayStyle(ThemeConst.systemOverlayStyle);
       BackButtonInterceptor.add(myInterceptor);
-      await app_updater.loadLibrary();
-      await app_updater.AppUpdater.startUpdate();
+      await AppUpdater.startUpdate();
       FirebaseMessaging.onMessage.listen((message) async {
         AppLog.i("On Message Id : ${message.messageId}");
-        await firebase_service.loadLibrary();
-        firebase_service.FirebaseService.showNotification(message);
+        FirebaseService.showNotification(message);
       });
-      await app_links.loadLibrary();
-      app_links.AppLinks().uriLinkStream.listen((uri) async {
-        await redirect_engine.loadLibrary();
-        redirect_engine.RedirectEngine.redirectRoutes(redirectUrl: uri);
+      AppLinks().uriLinkStream.listen((uri) async {
+        RedirectEngine.redirectRoutes(redirectUrl: uri);
       });
       Future.delayed(const Duration(seconds: 2), () {
         lateCall();
@@ -184,16 +147,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   Future<void> lateCall() async {
-    await Future.wait([
-      firebase_crashlytics.loadLibrary(),
-      firebase_service.loadLibrary(),
-      notification_handler.loadLibrary(),
-    ]);
-    await firebase_crashlytics.FirebaseCrashlytics.instance
-        .setCrashlyticsCollectionEnabled(true);
-    await firebase_service.FirebaseService.setAnalyticsCollectionEnabled();
-    await notification_handler.NotificationHandler.requestPermissions();
-    await firebase_service.FirebaseService.generateToken();
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+    await FirebaseService.setAnalyticsCollectionEnabled();
+    await NotificationHandler.requestPermissions();
+    await FirebaseService.generateToken();
   }
 
   @override
@@ -237,18 +194,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     if (CustomRoute.currentRoute() == RouteName.initialView) {
       if (!_isExitAppDialogOpen) {
         _isExitAppDialogOpen = true;
-        pop_up_items.loadLibrary().then((_) {
-          pop_up_items.PopUpItems.cupertinoPopup(
-              cancelBtnPresses: () {
-                _isExitAppDialogOpen = false;
-              },
-              okBtnPressed: () {
-                SystemChannels.platform.invokeMethod('SystemNavigator.pop');
-              },
-              title: "Confirm Exit",
-              content: "Do you want to close the app?",
-              okBtnText: "Yes");
-        });
+        PopUpItems.cupertinoPopup(
+            cancelBtnPresses: () {
+              _isExitAppDialogOpen = false;
+            },
+            okBtnPressed: () {
+              SystemChannels.platform.invokeMethod('SystemNavigator.pop');
+            },
+            title: "Confirm Exit",
+            content: "Do you want to close the app?",
+            okBtnText: "Yes");
       }
       return true;
     } else if (RouterManager.getInstance.router.canPop() == true) {

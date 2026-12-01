@@ -7,13 +7,11 @@ import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
-import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
+import 'package:dbnus/shared/utils/pop_up_items.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/core/services/download_handler.dart'
-    deferred as download_handler;
-import 'package:dbnus/core/services/geocoding.dart' deferred as geocoding;
-import 'package:dbnus/navigation/custom_router/custom_route.dart'
-    deferred as custom_route;
+import 'package:dbnus/core/services/download_handler.dart';
+import 'package:dbnus/core/services/geocoding.dart';
+import 'package:dbnus/navigation/custom_router/custom_route.dart';
 import 'package:dbnus/navigation/router_name.dart';
 
 class ToolsSection extends StatelessWidget {
@@ -28,9 +26,8 @@ class ToolsSection extends StatelessWidget {
         subtitle: "Download sample report",
         color: ColorConst.deepGreen,
         tag: "Download",
-        onTap: () async {
-          await download_handler.loadLibrary();
-          download_handler.DownloadHandler.download(
+        onTap: () {
+          DownloadHandler.download(
               downloadUrl:
                   "https://res.genupathlabs.com/genu_path_lab/live/customer_V2/sample_report/GlucoseFasting.pdf");
         },
@@ -41,9 +38,8 @@ class ToolsSection extends StatelessWidget {
         subtitle: "Authenticated download",
         color: ColorConst.lightBlue,
         tag: "Download",
-        onTap: () async {
-          await download_handler.loadLibrary();
-          download_handler.DownloadHandler.download(
+        onTap: () {
+          DownloadHandler.download(
               downloadUrl:
                   "http://65.0.139.63:5001/api/admin/invoices/676f20131e1add0f4b4b2a58/pdf",
               headers: {
@@ -71,8 +67,7 @@ class ToolsSection extends StatelessWidget {
         color: ColorConst.violate,
         tag: "Location",
         onTap: () async {
-          await geocoding.loadLibrary();
-          final forwardGeocoding = await geocoding.Geocoding.forwardGeocoding(
+          final forwardGeocoding = await Geocoding.forwardGeocoding(
               address:
                   "Jot Bhim, New Town, Bidhannagar, North 24 Parganas District, West Bengal, 700160, India");
           AppLog.i(forwardGeocoding?.longitude);
@@ -85,8 +80,7 @@ class ToolsSection extends StatelessWidget {
         color: const Color(0xFFE67E22),
         tag: "Location",
         onTap: () async {
-          await geocoding.loadLibrary();
-          final reverseGeocoding = await geocoding.Geocoding.reverseGeocoding(
+          final reverseGeocoding = await Geocoding.reverseGeocoding(
               latitude: 22.5754, longitude: 88.4798);
           AppLog.i(reverseGeocoding?.displayName);
         },
@@ -97,12 +91,11 @@ class ToolsSection extends StatelessWidget {
         subtitle: "Display success message popup",
         color: ColorConst.green,
         tag: "UI",
-        onTap: () async {
-          await pop_up_items.loadLibrary();
-          pop_up_items.PopUpItems.customMsgDialog(
+        onTap: () {
+          PopUpItems.customMsgDialog(
               title: "Success",
               content: "Thank you, transaction complete.",
-              type: pop_up_items.DialogType.success);
+              type: DialogType.success);
         },
       ),
       _ToolItem(
@@ -111,9 +104,8 @@ class ToolsSection extends StatelessWidget {
         subtitle: "Explore world landmarks on a map",
         color: const Color(0xFF2980B9),
         tag: "Map",
-        onTap: () async {
-          await custom_route.loadLibrary();
-          custom_route.CustomRoute.navigateNamed(RouteName.openStreetMap);
+        onTap: () {
+          CustomRoute.navigateNamed(RouteName.openStreetMap);
         },
       ),
       _ToolItem(
@@ -122,9 +114,8 @@ class ToolsSection extends StatelessWidget {
         subtitle: "Open Street Map  strPreRouteState",
         tag: "Map",
         color: const Color(0xFF2980B9),
-        onTap: () async {
-          await custom_route.loadLibrary();
-          custom_route.CustomRoute.navigate(RouteName.openStreetMap,
+        onTap: () {
+          CustomRoute.navigate(RouteName.openStreetMap,
               strPreRouteState: true);
         },
       ),
@@ -134,9 +125,8 @@ class ToolsSection extends StatelessWidget {
         subtitle: "Interactive LLM Studio with tool execution",
         color: ColorConst.violate,
         tag: "AI",
-        onTap: () async {
-          await custom_route.loadLibrary();
-          custom_route.CustomRoute.navigateNamed(RouteName.llmPlayground);
+        onTap: () {
+          CustomRoute.navigateNamed(RouteName.llmPlayground);
         },
       ),
     ];

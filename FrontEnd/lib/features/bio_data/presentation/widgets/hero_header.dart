@@ -1,13 +1,10 @@
 import 'package:dbnus/shared/constants/assects_const.dart';
 import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart'
-    deferred as share_plus
-    show ShareParams;
+import 'package:share_plus/share_plus.dart' show ShareParams;
 
-import 'package:dbnus/core/services/open_service.dart' deferred as open_service;
-import 'package:dbnus/navigation/custom_router/custom_route.dart'
-    deferred as custom_route;
+import 'package:dbnus/core/services/open_service.dart';
+import 'package:dbnus/navigation/custom_router/custom_route.dart';
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/ui/atoms/buttons/custom_button.dart';
@@ -76,9 +73,8 @@ class HeroHeader extends StatelessWidget {
                 ),
                 color: iconColor,
                 iconSize: 20,
-                onPressed: () async {
-                  await custom_route.loadLibrary();
-                  custom_route.CustomRoute.back();
+                onPressed: () {
+                  CustomRoute.back();
                 },
               ),
               const Spacer(),
@@ -89,11 +85,9 @@ class HeroHeader extends StatelessWidget {
                 ),
                 color: iconColor.withOpacity(0.8),
                 iconSize: 20,
-                onPressed: () async {
-                  await Future.wait(
-                      [open_service.loadLibrary(), share_plus.loadLibrary()]);
-                  open_service.OpenService.share(
-                    shareParams: share_plus.ShareParams(
+                onPressed: () {
+                  OpenService.share(
+                    shareParams: ShareParams(
                       uri: Uri.parse("https://dbnus-df986.web.app/bio-data"),
                       title: "Arijit Sarkar - Flutter Developer",
                     ),

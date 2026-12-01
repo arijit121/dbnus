@@ -7,8 +7,7 @@ import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/core/network/api_client/repo/api_repo.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/core/services/JsService/provider/js_provider.dart'
-    deferred as js_provider;
+import 'package:dbnus/core/services/JsService/provider/js_provider.dart';
 import 'package:dbnus/shared/ui/atoms/buttons/custom_button.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
 import 'package:dbnus/shared/ui/molecules/error/error_widget.dart';
@@ -32,12 +31,11 @@ class _PdfViewerWidgetState extends State<PdfViewerWidget> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       try {
-        await js_provider.loadLibrary();
         await Future.wait([
-          js_provider.JsProvider.loadJs(
+          JsProvider.loadJs(
               jsPath:
                   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"),
-          js_provider.JsProvider.loadJs(
+          JsProvider.loadJs(
               jsPath:
                   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js")
         ]);

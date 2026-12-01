@@ -5,20 +5,18 @@ import 'dart:typed_data';
 
 import 'package:dbnus/shared/extensions/logger_extension.dart';
 import 'package:firebase_messaging/firebase_messaging.dart'
-    deferred as firebase_messaging
+    as firebase_messaging
     show FirebaseMessaging;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:http/http.dart' deferred as http show get;
+import 'package:http/http.dart' as http show get;
 import 'package:path_provider/path_provider.dart'
-    deferred as path_provider
+    as path_provider
     show getApplicationDocumentsDirectory;
 
 import 'package:dbnus/core/models/custom_notification_model.dart';
-import 'package:dbnus/core/services/redirect_engine.dart'
-    deferred as redirect_engine;
-import 'package:dbnus/core/services/value_handler.dart'
-    deferred as value_handler;
+import 'package:dbnus/core/services/redirect_engine.dart' as redirect_engine;
+import 'package:dbnus/core/services/value_handler.dart' as value_handler;
 
 AndroidNotificationChannel channel = const AndroidNotificationChannel(
     'dbnus_app', // id
@@ -136,7 +134,6 @@ class NotificationHandler {
   static void _configureSelectNotificationSubject() {
     selectNotificationStream.stream.listen((String? payload) async {
       if (payload != null && payload.isNotEmpty) {
-        await redirect_engine.loadLibrary();
         redirect_engine.RedirectEngine.redirectRoutes(
             redirectUrl: Uri.parse(payload), delayedSeconds: 3);
       }
@@ -148,7 +145,6 @@ class NotificationHandler {
       var payload = value?.notificationResponse?.payload;
 
       if (payload != null && payload.isNotEmpty) {
-        await redirect_engine.loadLibrary();
         redirect_engine.RedirectEngine.redirectRoutes(
             redirectUrl: Uri.parse(payload), delayedSeconds: 4);
       }
@@ -157,7 +153,6 @@ class NotificationHandler {
 
   static Future<void> requestPermissions() async {
     if (Platform.isIOS || Platform.isMacOS) {
-      await firebase_messaging.loadLibrary();
       await firebase_messaging.FirebaseMessaging.instance
           .setForegroundNotificationPresentationOptions(
         alert: true,
@@ -213,7 +208,6 @@ class NotificationHandler {
   static Future<int> _showUpdateNotificationIos(
       CustomNotificationModel notificationModel,
       {int? notificationId}) async {
-    await value_handler.loadLibrary();
     int tempNotificationId = notificationId ?? NotificationHandler.getId();
     bool isNotificationActive = (notificationId != null) &&
         (await NotificationHandler._isNotificationActive(notificationId));
@@ -263,7 +257,6 @@ class NotificationHandler {
 
   static Future<String> _downloadAndSaveFile(
       String url, String fileName) async {
-    await Future.wait([path_provider.loadLibrary(), http.loadLibrary()]);
     final Directory directory =
         await path_provider.getApplicationDocumentsDirectory();
     final String filePath = '${directory.path}/$fileName';
@@ -286,7 +279,6 @@ class NotificationHandler {
   static Future<int> _showUpdateNotificationAndroid(
       CustomNotificationModel notificationModel,
       {int? notificationId}) async {
-    await value_handler.loadLibrary();
     int tempNotificationId = notificationId ?? NotificationHandler.getId();
     bool isNotificationActive = (notificationId != null) &&
         (await NotificationHandler._isNotificationActive(notificationId));
@@ -377,7 +369,6 @@ class NotificationHandler {
 
   static Future<Uint8List?> _getByteArrayFromUrl(String url) async {
     try {
-      await http.loadLibrary();
       final response =
           await http.get(Uri.parse(url)).timeout(const Duration(minutes: 5));
       return response.bodyBytes;

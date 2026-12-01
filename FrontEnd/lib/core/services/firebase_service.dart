@@ -1,23 +1,16 @@
-import 'package:dbnus/core/services/notification_handler.dart'
-    deferred as notification_handler;
+import 'package:dbnus/core/services/notification_handler.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_messaging/firebase_messaging.dart'
-    deferred as firebase_messaging;
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'package:dbnus/core/models/custom_notification_model.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
-import 'package:dbnus/core/services/redirect_engine.dart'
-    deferred as redirect_engine;
+import 'package:dbnus/core/services/redirect_engine.dart';
 
 class FirebaseService {
   static Future<void> generateToken() async {
     try {
-      await Future.wait([
-        firebase_messaging.loadLibrary(),
-      ]);
       bool isSupported =
-          await firebase_messaging.FirebaseMessaging.instance.isSupported();
+          await FirebaseMessaging.instance.isSupported();
       if (!isSupported) {
         AppLog.w(
             tag: "FcmToken",
@@ -25,10 +18,10 @@ class FirebaseService {
         return;
       }
       String? fcmToken =
-          await firebase_messaging.FirebaseMessaging.instance.getToken();
+          await FirebaseMessaging.instance.getToken();
       AppLog.i(tag: "FcmToken0", "$fcmToken");
 
-      firebase_messaging.FirebaseMessaging.instance.onTokenRefresh
+      FirebaseMessaging.instance.onTokenRefresh
           .listen((fcmToken) {
         AppLog.i(tag: "FcmToken1", fcmToken);
       }).onError((err) {
@@ -41,21 +34,18 @@ class FirebaseService {
 
   static Future<void> getInitialMessage() async {
     try {
-      await Future.wait(
-          [firebase_messaging.loadLibrary(), redirect_engine.loadLibrary()]);
-
       bool isSupported =
-          await firebase_messaging.FirebaseMessaging.instance.isSupported();
+          await FirebaseMessaging.instance.isSupported();
       if (!isSupported) return;
 
-      final initialMessage = await firebase_messaging.FirebaseMessaging.instance
+      final initialMessage = await FirebaseMessaging.instance
           .getInitialMessage();
 
       /// Fcm Testing
 
       if (initialMessage != null) {
         if (initialMessage.data.containsKey("ActionURL")) {
-          redirect_engine.RedirectEngine.redirectRoutes(
+          RedirectEngine.redirectRoutes(
             redirectUrl: Uri.parse(initialMessage.data["ActionURL"]),
             delayedSeconds: 4,
           );
@@ -101,8 +91,7 @@ class FirebaseService {
 
     CustomNotificationModel customNotificationModel =
         CustomNotificationModel.fromJson(massagePayload);
-    await notification_handler.loadLibrary();
-    notification_handler.NotificationHandler.showUpdateFlutterNotification(
+    NotificationHandler.showUpdateFlutterNotification(
         customNotificationModel,
         notificationId:
             FirebaseService._extractUniqueIdAsInt(message.messageId ?? ""));

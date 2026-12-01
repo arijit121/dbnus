@@ -13,7 +13,7 @@ function addDelay(delay) {
 }
 
 /**
- * Calculates a dynamic loading delay based on network conditions.
+ * Calculates a short fade-out duration based on network conditions.
  *
  * Delay Range:
  *   1000ms (Fast)
@@ -39,23 +39,12 @@ async function getConnectionDelay() {
     const downlink = Math.max(connection.downlink, 0.1);
     const rtt = Math.max(connection.rtt, 0);
 
-    console.log(`Downlink: ${downlink.toFixed(2)} Mbps`);
-    console.log(`RTT: ${rtt} ms`);
+    // Slow speed contributes slightly more fade time, capped at MAX_DELAY
+    const speedDelay = (1 / downlink) * 600;
+    const latencyDelay = rtt * 1.0;
+    const delay = speedDelay * 0.8 + latencyDelay * 0.5;
 
-    // Slow speed contributes more delay
-    const speedDelay = (1 / downlink) * 3600;
-
-    // High latency contributes more delay
-    const latencyDelay = rtt * 3;
-
-    // Combine both (speed and latency weighted)
-    const delay = speedDelay * 0.9 + latencyDelay * 0.6;
-
-    const finalDelay = clamp(delay);
-
-    console.log(`Loading Delay: ${finalDelay} ms`);
-
-    return finalDelay;
+    return clamp(delay);
   }
 
   // ==========================================================
@@ -69,18 +58,9 @@ async function getConnectionDelay() {
     });
 
     const latency = performance.now() - start;
-
-    console.log(`Measured latency: ${latency.toFixed(0)} ms`);
-
-    const finalDelay = clamp(latency * 3);
-
-    console.log(`Loading Delay: ${finalDelay} ms`);
-
-    return finalDelay;
+    return clamp(latency * 1.5);
   } catch (e) {
-    console.warn("Unable to measure network.", e);
-
-    return 5000;
+    return 400;
   }
 }
 
@@ -125,8 +105,6 @@ _flutter.loader.load({
 
         // Hide SEO loaders from the user once Flutter is loaded, but keep in DOM
         if (seoLoader) {
-            const duration = networkDelay;
-            await addDelay(duration);
             const doc = new DOMParser().parseFromString(seoLoader.innerHTML, "text/html");
             seoLoader.innerHTML = doc.body.innerHTML;
         }

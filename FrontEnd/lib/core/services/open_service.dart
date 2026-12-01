@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:in_app_review/in_app_review.dart' deferred as in_app_review;
-import 'package:open_file/open_file.dart' deferred as open_file;
-import 'package:dbnus/core/services/permission_service.dart'
-    deferred as permission_service;
+import 'package:in_app_review/in_app_review.dart';
+import 'package:open_file/open_file.dart';
+import 'package:dbnus/core/services/permission_service.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -58,8 +57,7 @@ class OpenService {
 
   static Future<void> requestReview() async {
     try {
-      await in_app_review.loadLibrary();
-      final inAppReview = in_app_review.InAppReview.instance;
+      final inAppReview = InAppReview.instance;
       if (await inAppReview.isAvailable()) {
         await inAppReview.requestReview();
       }
@@ -69,15 +67,10 @@ class OpenService {
   }
 
   static Future<void> openFile(String filePath) async {
-    await Future.wait(
-        [open_file.loadLibrary(), permission_service.loadLibrary()]);
-    await permission_service.PermissionService.request(
-        permission_service.AppPermission.storage);
-    await permission_service.PermissionService.request(
-        permission_service.AppPermission.manageExternalStorage);
-    await permission_service.PermissionService.request(
-        permission_service.AppPermission.accessMediaLocation);
-    await open_file.OpenFile.open(filePath);
+    await PermissionService.request(AppPermission.storage);
+    await PermissionService.request(AppPermission.manageExternalStorage);
+    await PermissionService.request(AppPermission.accessMediaLocation);
+    await OpenFile.open(filePath);
   }
 
   static Future<ShareResultStatus> share(

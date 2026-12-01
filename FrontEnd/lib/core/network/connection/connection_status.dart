@@ -1,13 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:connectivity_plus/connectivity_plus.dart'
-    deferred as connectivity_plus
-    show Connectivity;
+import 'package:connectivity_plus/connectivity_plus.dart' show Connectivity;
 import 'package:flutter/foundation.dart';
 
-import '../../services/JsService/provider/js_provider.dart'
-    deferred as js_provider;
+import '../../services/JsService/provider/js_provider.dart';
 
 ///ConnectionStatus connectionStatus = ConnectionStatus.getInstance;
 ///
@@ -45,9 +42,8 @@ class ConnectionStatus {
     if (_isInitialized) return;
 
     _isInitialized = true;
-    await connectivity_plus.loadLibrary();
     _connectivitySubscription =
-        connectivity_plus.Connectivity().onConnectivityChanged.listen((_) {
+        Connectivity().onConnectivityChanged.listen((_) {
       _checkOnline();
     });
 
@@ -78,8 +74,7 @@ class ConnectionStatus {
     try {
       if (kIsWeb) {
         // Keeping your existing web behavior
-        await js_provider.loadLibrary();
-        _hasConnection = js_provider.JsProvider().isOnline();
+        _hasConnection = JsProvider().isOnline();
       } else {
         final result = await InternetAddress.lookup('google.com');
 
@@ -125,8 +120,7 @@ class ConnectionStatus {
   }
 
   Future<String> getNetworkInfo() async {
-    await connectivity_plus.loadLibrary();
-    final connectivity = connectivity_plus.Connectivity();
+    final connectivity = Connectivity();
     final connectivityResult = await connectivity.checkConnectivity();
     return connectivityResult.first.name;
   }

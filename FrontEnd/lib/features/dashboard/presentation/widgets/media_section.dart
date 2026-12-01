@@ -7,66 +7,123 @@ import 'package:dbnus/shared/constants/color_const.dart';
 import 'package:dbnus/shared/extensions/spacing.dart';
 import 'package:dbnus/shared/constants/api_url_const.dart';
 import 'package:dbnus/shared/utils/screen_utils.dart';
-import 'package:dbnus/shared/utils/pop_up_items.dart' deferred as pop_up_items;
+import 'package:dbnus/shared/utils/pop_up_items.dart';
 import 'package:dbnus/shared/ui/atoms/images/custom_image.dart';
 import 'package:dbnus/shared/ui/atoms/text/custom_text.dart';
-import 'package:dbnus/shared/ui/organisms/carousels/carousel_slider.dart'
-    deferred as carousel_slider;
+import 'package:dbnus/shared/ui/organisms/carousels/carousel_slider.dart';
 import 'package:dbnus/shared/ui/organisms/deferred_loader/deferred_loader_widget.dart';
 import 'package:dbnus/navigation/router_name.dart';
 
 import '../../../../shared/ui/organisms/video/youtube_inappwebview_player.dart'
     deferred as youtube_inappwebview_player;
 
-class MediaSection extends StatelessWidget {
+class MediaSection extends StatefulWidget {
   const MediaSection({super.key});
+
+  @override
+  State<MediaSection> createState() => _MediaSectionState();
+}
+
+class _MediaSectionState extends State<MediaSection> {
+  bool _loadVideoPlayer = false;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // ── YouTube Player ──────────────────────────
+        // ── YouTube Player (loaded on demand to keep dashboard startup fast) ──
         _MediaCard(
           label: "Featured Video",
           icon: AssetsConst.featherYoutube,
-          child: Stack(
-            children: [
-              DeferredLoaderWidget(
-                loader: youtube_inappwebview_player.loadLibrary,
-                placeholder: const SizedBox(
-                  height: 220,
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: ColorConst.baseHexColor,
-                      strokeWidth: 2.5,
-                    ),
-                  ),
-                ),
-                builder: () =>
-                    youtube_inappwebview_player.YoutubeInAppWebviewPlayer(
-                  videoUrl: "https://www.youtube.com/watch?v=CIfLE0CShbg",
-                  height: 220,
-                  fullScreen: true,
-                ),
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withOpacity(0.3),
-                        ],
+          child: _loadVideoPlayer
+              ? Stack(
+                  children: [
+                    DeferredLoaderWidget(
+                      loader: youtube_inappwebview_player.loadLibrary,
+                      placeholder: const SizedBox(
+                        height: 220,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: ColorConst.baseHexColor,
+                            strokeWidth: 2.5,
+                          ),
+                        ),
+                      ),
+                      builder: () => youtube_inappwebview_player
+                          .YoutubeInAppWebviewPlayer(
+                        videoUrl: "https://www.youtube.com/watch?v=CIfLE0CShbg",
+                        height: 220,
+                        fullScreen: true,
                       ),
                     ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.3),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : InkWell(
+                  onTap: () {
+                    setState(() {
+                      _loadVideoPlayer = true;
+                    });
+                  },
+                  child: Container(
+                    height: 220,
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF1A1D2E), Color(0xFF2D3250)],
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent.withValues(alpha: 0.9),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.35),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 34,
+                          ),
+                        ),
+                        12.ph,
+                        const CustomText(
+                          "Tap to load Featured Video",
+                          color: Colors.white,
+                          size: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
         ),
         20.ph,
 
@@ -80,9 +137,8 @@ class MediaSection extends StatelessWidget {
                 url: ApiUrlConst.testImgUrl(),
                 height: 180,
                 label: "Gallery",
-                onTap: () async {
-                  await pop_up_items.loadLibrary();
-                  pop_up_items.PopUpItems.toastMessage(
+                onTap: () {
+                  PopUpItems.toastMessage(
                       "On Tap", ColorConst.baseHexColor);
                 },
               ),
@@ -102,32 +158,20 @@ class MediaSection extends StatelessWidget {
         _MediaCard(
           label: "Featured Collection",
           icon: AssetsConst.featherGrid,
-          child: DeferredLoaderWidget(
-            loader: carousel_slider.loadLibrary,
-            placeholder: const SizedBox(
-              height: 400,
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: ColorConst.baseHexColor,
-                  strokeWidth: 2.5,
-                ),
-              ),
-            ),
-            builder: () => carousel_slider.CarouselSlider(
-              radius: 14,
-              autoScrollDuration: const Duration(seconds: 4),
-              imageList: List.generate(5, (int index) {
-                return index == 2
-                    ? ApiUrlConst.testImgUrl(aspectRatio: 16 / 9)
-                    : ApiUrlConst.testImgUrl();
-              }),
-              onTap: (index) {
-                kIsWeb
-                    ? context.goNamed(RouteName.games)
-                    : context.pushNamed(RouteName.games);
-              },
-              height: 400,
-            ),
+          child: CarouselSlider(
+            radius: 14,
+            autoScrollDuration: const Duration(seconds: 4),
+            imageList: List.generate(5, (int index) {
+              return index == 2
+                  ? ApiUrlConst.testImgUrl(aspectRatio: 16 / 9)
+                  : ApiUrlConst.testImgUrl();
+            }),
+            onTap: (index) {
+              kIsWeb
+                  ? context.goNamed(RouteName.games)
+                  : context.pushNamed(RouteName.games);
+            },
+            height: 400,
           ),
         ),
       ],

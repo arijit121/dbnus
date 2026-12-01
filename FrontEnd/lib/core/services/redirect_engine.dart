@@ -5,8 +5,7 @@ import 'package:dbnus/shared/extensions/logger_extension.dart';
 import 'package:dbnus/navigation/custom_router/custom_route.dart';
 import 'package:dbnus/navigation/router_manager.dart';
 import 'package:dbnus/navigation/router_name.dart';
-import 'package:dbnus/core/services/value_handler.dart'
-    deferred as value_handler;
+import 'package:dbnus/core/services/value_handler.dart';
 
 class RedirectEngine {
   static Future<bool?> redirectRoutes(
@@ -43,8 +42,7 @@ class RedirectEngine {
                 routerManager.router.goNamed(location);
                 break;
               default:
-                await value_handler.loadLibrary();
-                value_handler.ValueHandler.isTextNotEmptyOrNull(currentRoute)
+                ValueHandler.isTextNotEmptyOrNull(currentRoute)
                     ? routerManager.router.push(location)
                     : routerManager.router.go(location);
                 break;

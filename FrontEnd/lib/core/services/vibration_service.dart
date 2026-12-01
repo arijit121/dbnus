@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import '../../shared/extensions/logger_extension.dart';
 
 import 'package:flutter/foundation.dart';
-import 'package:vibration/vibration.dart' deferred as vibration show Vibration;
+import 'package:vibration/vibration.dart' as vibration show Vibration;
 import 'package:vibration/vibration_presets.dart';
 
 class VibrationService {
@@ -44,7 +44,6 @@ class VibrationService {
 
       final canControlAmplitude = await hasAmplitudeControl();
 
-      await vibration.loadLibrary();
       await vibration.Vibration.vibrate(
         duration: duration,
         pattern: pattern,
@@ -63,7 +62,6 @@ class VibrationService {
   static Future<void> cancel() async {
     if (kIsWeb) return;
     try {
-      await vibration.loadLibrary();
       await vibration.Vibration.cancel();
     } catch (e, stackTrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stackTrace);
@@ -74,7 +72,6 @@ class VibrationService {
   static Future<bool> hasVibrator() async {
     if (kIsWeb) return false;
     try {
-      await vibration.loadLibrary();
       return await vibration.Vibration.hasVibrator();
     } catch (e, stackTrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stackTrace);
@@ -86,7 +83,6 @@ class VibrationService {
   static Future<bool> hasAmplitudeControl() async {
     if (kIsWeb) return false;
     try {
-      await vibration.loadLibrary();
       return await vibration.Vibration.hasAmplitudeControl();
     } catch (e, stackTrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stackTrace);
@@ -98,7 +94,6 @@ class VibrationService {
   static Future<bool> hasCustomVibrationsSupport() async {
     if (kIsWeb) return false;
     try {
-      await vibration.loadLibrary();
       return await vibration.Vibration.hasCustomVibrationsSupport();
     } catch (e, stackTrace) {
       AppLog.e(e.toString(), error: e, stackTrace: stackTrace);

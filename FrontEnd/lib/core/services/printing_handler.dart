@@ -7,20 +7,16 @@ import 'package:printing/printing.dart' deferred as printing show Printing;
 import '../../shared/constants/color_const.dart';
 import '../../shared/extensions/logger_extension.dart';
 import '../../shared/ui/atoms/indicators/loading_widget.dart'
-    deferred as loading_widget;
-import '../../shared/utils/pop_up_items.dart' deferred as pop_up_items;
+    as loading_widget;
+import '../../shared/utils/pop_up_items.dart' as pop_up_items;
 import '../models/custom_file.dart';
-import '../network/api_client/repo/api_repo.dart' deferred as api_repo;
+import '../network/api_client/repo/api_repo.dart' as api_repo;
 import 'context_service.dart';
 
 class PrintingHandler {
   static Future<void> printPdfFromUrl(
       {required String url, String? fileName}) async {
     try {
-      await Future.wait([
-        loading_widget.loadLibrary(),
-        api_repo.loadLibrary(),
-      ]);
       loading_widget.showLoading();
 
       final response = await api_repo.ApiEngine.instance
@@ -29,7 +25,6 @@ class PrintingHandler {
       loading_widget.hideLoading();
 
       if (response == null) {
-        await pop_up_items.loadLibrary();
         pop_up_items.PopUpItems.toastMessage(
             'Failed to load PDF', ColorConst.red);
         return;
@@ -92,7 +87,6 @@ class PrintingHandler {
     final printers = await printing.Printing.listPrinters();
 
     if (printers.isEmpty) {
-      await pop_up_items.loadLibrary();
       pop_up_items.PopUpItems.toastMessage(
           'No printers found.', ColorConst.red);
       return null;

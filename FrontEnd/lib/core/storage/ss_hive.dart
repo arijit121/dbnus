@@ -2,13 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
-import 'package:path_provider/path_provider.dart' deferred as path_provider;
+import 'package:path_provider/path_provider.dart' as path_provider;
 
-import 'package:dbnus/core/config/app_config.dart' deferred as app_config;
-import 'package:dbnus/core/services/value_handler.dart'
-    deferred as value_handler;
-import 'package:dbnus/core/storage/local_preferences.dart'
-    deferred as local_preferences;
+import 'package:dbnus/core/config/app_config.dart';
+import 'package:dbnus/core/services/value_handler.dart';
+import 'package:dbnus/core/storage/local_preferences.dart';
 
 ///How to use Hive Collection:-<br />
 ///<br />
@@ -46,15 +44,13 @@ class SsHive {
     if (kIsWeb) {
       storePath = "./";
     } else {
-      await path_provider.loadLibrary();
       storePath =
           "${(await path_provider.getApplicationDocumentsDirectory()).path}/hive_box";
     }
-    await app_config.loadLibrary();
     String appVersion =
-        (await app_config.AppConfig().getAppVersion()) ?? "1.0.0";
+        (await AppConfig().getAppVersion()) ?? "1.0.0";
     String appVersionCode =
-        (await app_config.AppConfig().getAppVersionCode()) ?? "1";
+        (await AppConfig().getAppVersionCode()) ?? "1";
     BoxCollection collection = await BoxCollection.open(
       "$_collectionName-$appVersion-$appVersionCode",
       _boxNames,
@@ -65,18 +61,16 @@ class SsHive {
   }
 
   static Future<List<int>> _getKey() async {
-    await Future.wait(
-        [local_preferences.loadLibrary(), value_handler.loadLibrary()]);
-    final localPreferences = local_preferences.LocalPreferences();
+    final localPreferences = LocalPreferences();
     String? encryptionKey = await localPreferences.getString(
-        key: local_preferences.LocalPreferences.hiveEncryptionKey);
-    if (value_handler.ValueHandler.isTextNotEmptyOrNull(encryptionKey)) {
+        key: LocalPreferences.hiveEncryptionKey);
+    if (ValueHandler.isTextNotEmptyOrNull(encryptionKey)) {
       var key = base64Url.decode(encryptionKey ?? "");
       return key;
     } else {
       var key = Hive.generateSecureKey();
       await localPreferences.setString(
-          key: local_preferences.LocalPreferences.hiveEncryptionKey,
+          key: LocalPreferences.hiveEncryptionKey,
           value: base64UrlEncode(key));
       return key;
     }

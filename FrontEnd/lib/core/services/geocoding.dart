@@ -1,9 +1,7 @@
 import 'dart:convert';
 
-import 'package:dbnus/core/network/api_client/imp/api_repo_imp.dart'
-    deferred as api_repo_imp;
-import 'package:dbnus/core/network/api_client/repo/api_repo.dart'
-    deferred as api_repo;
+import 'package:dbnus/core/network/api_client/imp/api_repo_imp.dart';
+import 'package:dbnus/core/network/api_client/repo/api_repo.dart';
 import 'package:dbnus/core/network/models/api_return_model.dart';
 import 'package:dbnus/core/services/models/forward_geocoding.dart';
 import 'package:dbnus/core/services/models/reverse_geocoding.dart';
@@ -85,8 +83,7 @@ class Geocoding {
   static Future<ReverseGeocoding?> reverseGeocoding(
       {required double latitude, required double longitude}) async {
     try {
-      await Future.wait([api_repo.loadLibrary(), api_repo_imp.loadLibrary()]);
-      ApiReturnModel? v = await api_repo.ApiEngine.instance.callApi(
+      ApiReturnModel? v = await ApiEngine.instance.callApi(
           tag: "ReverseGeocoding",
           uri: _reverseGeocode,
           queryParameters: {
@@ -94,7 +91,7 @@ class Geocoding {
             "lon": longitude,
             "format": "geojson"
           },
-          method: api_repo_imp.Method.get);
+          method: Method.get);
 
       if (v?.statusCode == 200 && v?.responseString != null) {
         return ReverseGeocoding.fromJson(
@@ -154,12 +151,11 @@ class Geocoding {
   static Future<ForwardGeocoding?> forwardGeocoding(
       {required String address}) async {
     try {
-      await Future.wait([api_repo.loadLibrary(), api_repo_imp.loadLibrary()]);
-      ApiReturnModel? v = await api_repo.ApiEngine.instance.callApi(
+      ApiReturnModel? v = await ApiEngine.instance.callApi(
           tag: "ForwardGeocoding",
           uri: _forwardGeocode,
           queryParameters: {"format": "geojson", "q": address},
-          method: api_repo_imp.Method.get);
+          method: Method.get);
       if (v?.statusCode == 200 && v?.responseString != null) {
         return ForwardGeocoding.fromJson(
             json.decode(v?.responseString ?? "")['features'][0]['geometry']
