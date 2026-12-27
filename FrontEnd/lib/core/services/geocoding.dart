@@ -3,9 +3,10 @@ import 'dart:convert';
 import 'package:dbnus/core/network/api_client/imp/api_repo_imp.dart';
 import 'package:dbnus/core/network/api_client/repo/api_repo.dart';
 import 'package:dbnus/core/network/models/api_return_model.dart';
-import 'package:dbnus/core/services/models/forward_geocoding.dart';
-import 'package:dbnus/core/services/models/reverse_geocoding.dart';
 import 'package:dbnus/shared/extensions/logger_extension.dart';
+
+import '../models/forward_geocoding.dart';
+import '../models/reverse_geocoding.dart';
 
 class Geocoding {
   static const String _reverseGeocode =
